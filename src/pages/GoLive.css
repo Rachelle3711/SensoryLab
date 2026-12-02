@@ -1,0 +1,74 @@
+.gl-muted { color: var(--ink-muted); font-size: 14px; line-height: 1.5; }
+.gl-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.gl-crumbs { font-size: 14px; color: var(--ink-muted); }
+.gl-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+.gl-title-row h1 { font-size: 24px; }
+.gl-live { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: #DDF0EC; color: var(--teal-ink); font-size: 14px; font-weight: 700; }
+.gl-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); animation: gl-pulse 1.6s ease-out infinite; }
+.gl-closed { padding: 5px 12px; border-radius: 999px; background: #EAE6F5; color: #3F3270; font-size: 14px; font-weight: 700; }
+
+.gl-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.gl-card h2 { font-size: 17px; }
+
+/* draft */
+.gl-ready { max-width: 640px; }
+.gl-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.gl-checks li { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
+.gl-check-icon { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; flex: none; }
+.gl-checks .is-ok .gl-check-icon { background: var(--teal-tint); color: var(--teal-ink); }
+.gl-checks .is-warn .gl-check-icon { background: #FBF0DA; color: #7A4B00; }
+.gl-checks .is-bad .gl-check-icon { background: var(--alert-tint); color: var(--alert-ink); }
+.gl-checks .is-bad { color: var(--alert-ink); }
+.gl-ready-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+
+/* live */
+.gl-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.gl-qr-card { flex: 1 1 420px; align-items: center; text-align: center; padding: 32px; }
+.gl-qr { width: min(320px, 100%); aspect-ratio: 1; border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; place-items: center; background: #FFFFFF; }
+.gl-qr img { width: 100%; height: 100%; image-rendering: pixelated; }
+.gl-or { font-size: 15px; color: var(--ink-muted); }
+.gl-code { font-family: var(--font-display); font-size: 36px; font-weight: 800; letter-spacing: 0.12em; }
+.gl-qr-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.gl-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px; }
+.gl-big { font-size: 15px; color: var(--ink-muted); }
+.gl-big strong { font-family: var(--font-display); font-size: 34px; color: var(--ink); margin-right: 4px; }
+.gl-bar { height: 12px; border-radius: 999px; background: #E3ECE9; overflow: hidden; }
+.gl-bar span { display: block; height: 100%; border-radius: 999px; background: var(--teal); transition: width 300ms ease-out; }
+.gl-todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.gl-todo label { display: flex; align-items: center; gap: 12px; font-size: 15px; cursor: pointer; }
+.gl-todo input { width: 22px; height: 22px; accent-color: var(--teal); flex: none; }
+.gl-close { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.gl-close-btn { border: 1.5px solid var(--alert); background: var(--surface); color: var(--alert); font-weight: 600; }
+.gl-close-btn:hover { background: var(--alert-tint); color: var(--alert); }
+
+/* full screen QR */
+.gl-full { position: fixed; inset: 0; z-index: 50; background: var(--hibiscus); color: var(--on-hibiscus); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; animation: sl-rise 200ms ease-out both; }
+.gl-full img { width: min(70vh, 80vw); height: auto; border-radius: 20px; background: #FFFFFF; padding: 16px; image-rendering: pixelated; }
+.gl-full-title { font-family: var(--font-display); font-size: clamp(20px, 3vw, 32px); font-weight: 700; text-align: center; }
+.gl-full-code { font-family: var(--font-display); font-size: clamp(36px, 6vw, 72px); font-weight: 800; letter-spacing: 0.14em; color: var(--mint); }
+.gl-full-hint { font-size: 18px; color: #E6D6D3; }
+.gl-full-close { position: absolute; top: 20px; right: 20px; width: 52px; height: 52px; border-radius: 50%; border: 0; background: #52242A; color: var(--on-hibiscus); font-size: 30px; line-height: 1; cursor: pointer; }
+
+@keyframes gl-pulse { 0% { box-shadow: 0 0 0 0 rgba(14, 107, 102, 0.5); } 100% { box-shadow: 0 0 0 10px rgba(14, 107, 102, 0); } }
+.gl-header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.gl-dash-link { font-size: 14px; font-weight: 700; color: var(--teal-ink); text-decoration: none; align-self: flex-start; }
+.gl-dash-link:hover { text-decoration: underline; }
+/* forgot password + Google */
+.gs-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.gs-forgot { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--teal); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent; transition: text-decoration-color 160ms; }
+.gs-forgot:hover { text-decoration-color: currentColor; }
+.gs-back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border: 0; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--teal); cursor: pointer; }
+.gs-back-link svg { transition: translate 200ms cubic-bezier(.2,.8,.2,1); }
+.gs-back-link:hover svg { translate: -3px 0; }
+.gs-google { height: 50px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 12px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 700 15px var(--font-body); cursor: pointer; transition: background-color 160ms ease-out, border-color 160ms, scale 120ms ease-out; }
+.gs-google:hover:not(:disabled) { background: var(--bg); border-color: var(--teal); }
+.gs-google:active:not(:disabled) { scale: .98; }
+.gs-google:disabled { opacity: .65; cursor: not-allowed; }
+.gs-or { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-muted); }
+.gs-or::before, .gs-or::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); }
+
+/* reset password page: the card on its own, centred */
+.gs-main-solo { align-content: center; }
+.gs-solo { flex: 0 1 440px; max-width: 440px; margin-bottom: 0; }
+.gs-done-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--teal-tint); color: var(--teal); }
+a.gs-submit, a.gs-submit:hover { color: var(--on-hibiscus); text-decoration: none; }

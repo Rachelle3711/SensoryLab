@@ -1,0 +1,81 @@
+/* ─────────────────────────────────────────────────────────────
+   SensoryLab page layout — titles, spacing and the phone layout
+   for the researcher pages. Rules start with .shell-main so they
+   win over each page's own CSS wherever the two overlap.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── page titles: one size everywhere, with room to breathe ── */
+.shell-main :is(.bd-header, .cx-header, .gl-header, .ds-header, .rs-header) { gap: 18px; margin-bottom: 28px; }
+.shell-main :is(.cx-header, .gl-title-row, .ds-title-row, .rs-title-row) h1 { font-size: 32px; margin-top: 0; }
+.shell-main .bd-title { font-size: 30px; padding: 6px 0; }
+.shell-main :is(.bd-card, .cx-card, .gl-card, .ds-card, .rs-card) h2 { letter-spacing: -0.01em; }
+
+/* ── landing page bar: keep "Log in" and the button on one line ── */
+.lp-nl, .lp-btn-sm { white-space: nowrap; }
+@media (max-width: 560px) {
+  .lp-nav-links { gap: 14px; }
+  .lp-brand { font-size: 19px; }
+  .lp-btn-sm { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ── phones and tablets ── */
+@media (max-width: 900px) {
+  .shell-main :is(.bd-header, .cx-header, .gl-header, .ds-header, .rs-header) { margin-bottom: 20px; gap: 14px; }
+  .shell-main :is(.cx-header, .gl-title-row, .ds-title-row, .rs-title-row) h1 { font-size: 26px; }
+  .shell-main :is(.gl-title-row, .ds-title-row, .rs-title-row) { gap: 10px; }
+
+  /* header buttons share a row and stretch to fill it, instead of stacking as tall pills */
+  .shell-main :is(.cx-actions, .gl-header-actions, .ds-actions) { width: 100%; display: flex; flex-wrap: wrap; gap: 10px; }
+  .shell-main :is(.cx-actions, .gl-header-actions, .ds-actions, .bd-header-actions, .rs-header, .rs-exports) > .btn {
+    flex: 1 1 auto;
+    height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .shell-main .rs-header > .btn { flex: 0 0 auto; align-self: flex-start; }
+
+  /* cards: a little less padding so the content gets the width */
+  .shell-main :is(.bd-card, .cx-card, .gl-card, .ds-card, .rs-card) { padding: 18px 16px; border-radius: 20px; }
+
+  /* ── builder ── */
+  .shell-main .bd-title { font-size: 22px; text-overflow: ellipsis; }
+  .shell-main .bd-header-actions { width: 100%; flex-wrap: wrap; }
+  .shell-main .bd-header-actions .btn-primary { display: none; }   /* the save bar at the bottom does this */
+  .shell-main .bd-row { padding: 10px; gap: 6px; }
+  .shell-main .bd-attr-top .bd-input { flex-basis: 100%; }
+
+  /* a save bar that stays at the bottom of the screen while you fill the form */
+  .shell-main .bd-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 -20px -48px;
+    padding: 12px 20px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    justify-content: stretch;
+    gap: 8px;
+  }
+  .shell-main .bd-footer .btn-primary { flex: 1 1 100%; order: 2; }
+  .shell-main .bd-footer .bd-saved { flex: 1 1 100%; order: 1; font-size: 13px; text-align: center; }
+  .shell-main .bd-footer .btn-ghost { display: none; }              /* the header already links to codes */
+
+  /* ── results ── */
+  .shell-main .rs-toolbar { gap: 10px 14px; }
+  .shell-main .rs-exports { width: 100%; margin-left: 0; gap: 10px; }
+
+  /* the three numbers become a tidy list: number on the left, meaning on the right */
+  .shell-main .rs-tiles { grid-template-columns: minmax(0, 1fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  .shell-main .rs-tiles li { flex-direction: row; align-items: center; gap: 14px; padding: 12px 16px; border: 0; border-radius: 0; }
+  .shell-main .rs-tiles li + li { border-top: 1px solid var(--line); }
+  .shell-main .rs-tiles strong { flex: none; min-width: 64px; font-size: 24px; }
+  .shell-main .rs-tiles span { font-size: 14px; line-height: 1.4; }
+}
+
+@media (max-width: 380px) {
+  .shell-main .bd-footer { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+}

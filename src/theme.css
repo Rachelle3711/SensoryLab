@@ -1,0 +1,135 @@
+/* ─────────────────────────────────────────────────────────────
+   SensoryLab dark mode — researcher pages only.
+   Switched on from the side menu; it sets data-theme="dark" on
+   .shell. Panelists' screens and the landing page stay light.
+   ───────────────────────────────────────────────────────────── */
+
+.shell { background: var(--bg); }
+
+.shell[data-theme='dark'] {
+  color-scheme: dark;
+  /* surfaces */
+  --bg: #250D0F;
+  --surface: #3A1517;
+  --paper: #4A1D20;
+  --ink: #F4F1EC;
+  --ink-muted: #CDB9B6;
+  --line: rgba(244, 241, 236, 0.10);
+  --line-strong: rgba(244, 241, 236, 0.22);
+  /* accents: mint takes over from hibiscus */
+  --hibiscus: #7FD6C9;
+  --hibiscus-soft: #A3E3D9;
+  --on-hibiscus: #3A1517;
+  --teal: #7FD6C9;
+  --teal-ink: #7FD6C9;
+  --teal-tint: rgba(127, 214, 201, 0.16);
+  --alert: #F07A6E;
+  --alert-ink: #F4A9A1;
+  --alert-tint: rgba(240, 122, 110, 0.14);
+  color: var(--ink);
+}
+
+/* shared tints used on several pages */
+.shell[data-theme='dark'] {
+  --sl-amber-bg: rgba(242, 201, 120, 0.14);
+  --sl-amber-line: rgba(242, 201, 120, 0.35);
+  --sl-amber-ink: #F2C978;
+  --sl-lilac-bg: rgba(196, 183, 245, 0.16);
+  --sl-lilac-ink: #D6CCF8;
+  --sl-soft: rgba(244, 241, 236, 0.04);
+  --sl-track: rgba(244, 241, 236, 0.10);
+}
+
+/* ── frame: menu, top bar, logo, buttons ── */
+.shell[data-theme='dark'] .shell-bar { background: rgba(37, 13, 15, 0.86); }
+.shell[data-theme='dark'] .shell-soon { background: rgba(244, 241, 236, 0.08); }
+.shell[data-theme='dark'] .shell-avatar { background: #7FD6C9; color: #3A1517; }
+.shell[data-theme='dark'] .shell-bar-add,
+.shell[data-theme='dark'] .shell-bar-add:hover { color: #3A1517; }
+.shell[data-theme='dark'] .shell-brand svg rect { fill: #7FD6C9; }
+.shell[data-theme='dark'] .shell-brand svg ellipse:first-of-type { fill: #3A1517; }
+.shell[data-theme='dark'] .shell-brand svg ellipse:nth-of-type(2) { fill: #0E6B66; }
+.shell[data-theme='dark'] .shell-brand svg circle { fill: #3A1517; }
+/* mint icons drawn on buttons that are now mint themselves */
+.shell[data-theme='dark'] .btn-primary svg[stroke='#7FD6C9'] { stroke: currentColor; }
+.shell[data-theme='dark'] .btn-primary:hover:not(:disabled) { box-shadow: 0 12px 26px -14px rgba(127, 214, 201, 0.55); }
+.shell[data-theme='dark'] .cd { background: var(--surface); }
+.shell[data-theme='dark'] :is(.field input[aria-invalid='true'], .bd-input[aria-invalid='true']) { background: var(--alert-tint); }
+
+/* ── status pills ── */
+.shell[data-theme='dark'] :is(.st-status-closed, .gl-closed) { background: var(--sl-lilac-bg); color: var(--sl-lilac-ink); }
+.shell[data-theme='dark'] :is(.st-status-live, .gl-live) { background: var(--teal-tint); color: var(--teal-ink); }
+.shell[data-theme='dark'] .st-status-draft { background: rgba(244, 241, 236, 0.10); color: #E6DCDA; }
+.shell[data-theme='dark'] .rs-chip { background: rgba(244, 241, 236, 0.10); }
+
+/* ── soft rows and hovers ── */
+.shell[data-theme='dark'] :is(.st-table, .cx-table, .ds-table, .rs-table) tbody tr:hover { background: var(--sl-soft); }
+.shell[data-theme='dark'] :is(.cx-table td, .ds-table tbody th, .ds-table tbody td, .rs-table tbody th, .rs-table tbody td, .ds-feed li) { border-top-color: var(--line); }
+.shell[data-theme='dark'] :is(.bd-row, .cx-rounds li, .ds-tasting li) { background: var(--sl-soft); }
+.shell[data-theme='dark'] .bd-choice:hover { background: var(--sl-soft); }
+.shell[data-theme='dark'] .bd-attr.is-previewing { background: rgba(127, 214, 201, 0.08); }
+.shell[data-theme='dark'] :is(.bd-input, .bd-method select, .bd-textarea, .field input):not([readonly], :disabled) { background: var(--bg); }
+
+/* ── warnings in amber ── */
+.shell[data-theme='dark'] :is(.ds-conn.is-poll, .gl-checks .is-warn .gl-check-icon) { background: var(--sl-amber-bg); color: var(--sl-amber-ink); }
+.shell[data-theme='dark'] :is(.ds-tasting li.is-quiet, .rs-live-note) { background: var(--sl-amber-bg); border-color: var(--sl-amber-line); color: var(--ink); }
+.shell[data-theme='dark'] .is-quiet .ds-when { color: var(--sl-amber-ink); }
+
+/* ── bars, dots and charts ── */
+.shell[data-theme='dark'] :is(.gl-bar, .ds-hbar-track) { background: var(--sl-track); }
+.shell[data-theme='dark'] .ds-dots i:not(.on) { background: rgba(244, 241, 236, 0.18); }
+.shell[data-theme='dark'] .ds-scores:not(.is-open) { background: repeating-linear-gradient(135deg, #3A1517 0 12px, #401A1D 12px 24px); }
+.shell[data-theme='dark'] :is(.rc-ring, .rc-spoke) { stroke: rgba(244, 241, 236, 0.16); }
+.shell[data-theme='dark'] .rc-ref .rc-area { stroke: #B9A6A3; }
+.shell[data-theme='dark'] .rs-legend .rs-legend-dash { border-top-color: #B9A6A3; }
+
+/* ── builder: the save bar on phones ── */
+@media (max-width: 900px) {
+  .shell[data-theme='dark'] .shell-main .bd-footer { background: rgba(58, 21, 23, 0.92); }
+}
+
+/* the panelist preview in the builder always shows the light ballot panelists see */
+.shell[data-theme='dark'] .pp-phone {
+  color-scheme: light;
+  --bg: #E3F0ED;
+  --surface: #FFFFFF;
+  --paper: #F4F1EC;
+  --ink: #3A1517;
+  --ink-muted: #5E4B4C;
+  --line: #D6E5E1;
+  --line-strong: #C9DCD8;
+  --hibiscus: #3A1517;
+  --on-hibiscus: #F4F1EC;
+  --teal: #0E6B66;
+  --teal-ink: #0E5E5A;
+  --teal-tint: #D3EBE6;
+  color: var(--ink);
+  outline: 1px solid rgba(244, 241, 236, 0.14);
+}
+
+/* the switch in the side menu */
+.shell-theme { width: 100%; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; }
+.shell-switch {
+  margin-left: auto;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  position: relative;
+  transition: background-color 200ms ease-out;
+}
+.shell-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: translate 200ms cubic-bezier(.2, .8, .2, 1);
+}
+.shell-theme[aria-checked='true'] .shell-switch { background: var(--teal); }
+.shell-theme[aria-checked='true'] .shell-switch::after { translate: 16px 0; background: #3A1517; }

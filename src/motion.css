@@ -1,0 +1,119 @@
+/* ─────────────────────────────────────────────────────────────
+   SensoryLab motion layer — researcher pages
+   (My studies, builder, codes, go live, dashboard, results)
+   Motion only explains what changed: pages arrive in reading order,
+   live numbers glide, new things slide in. Everything switches off
+   for people who ask their device for less motion.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --slm-ease: cubic-bezier(.2, .8, .2, 1);
+  --slm-spring: cubic-bezier(.3, 1.35, .5, 1);
+}
+
+@keyframes slm-in   { from { opacity: 0; translate: 0 16px; } }
+@keyframes slm-row  { from { opacity: 0; translate: 0 8px; } }
+@keyframes slm-pop  { from { opacity: 0; scale: .96; } }
+@keyframes slm-side { from { opacity: 0; translate: 18px 0; } }
+@keyframes slm-fade { from { opacity: 0; } }
+@keyframes slm-fill { from { scale: 0 1; } }
+@keyframes slm-grow { from { opacity: 0; scale: .35; } }
+
+/* ── 1. page arrival: blocks rise in reading order ── */
+.shell-main > * { animation: slm-in 560ms var(--slm-ease) backwards; }
+.shell-main > :nth-child(2) { animation-delay: 60ms; }
+.shell-main > :nth-child(3) { animation-delay: 120ms; }
+.shell-main > :nth-child(4) { animation-delay: 180ms; }
+.shell-main > :nth-child(n+5) { animation-delay: 240ms; }
+
+/* card grids: the grid stays put, its cards arrive one after another */
+.shell-main > :is(.bd-layout, .cx-layout, .gl-layout, .ds-grid, .rs-grid) { animation: none; }
+:is(.bd-layout, .cx-layout, .gl-layout, .ds-grid, .rs-grid) > * { animation: slm-in 600ms var(--slm-ease) backwards; }
+:is(.bd-layout, .cx-layout, .gl-layout, .ds-grid, .rs-grid) > :nth-child(1) { animation-delay: 120ms; }
+:is(.bd-layout, .cx-layout, .gl-layout, .ds-grid, .rs-grid) > :nth-child(2) { animation-delay: 200ms; }
+:is(.bd-layout, .cx-layout, .gl-layout, .ds-grid, .rs-grid) > :nth-child(3) { animation-delay: 280ms; }
+:is(.bd-layout, .cx-layout, .gl-layout, .ds-grid, .rs-grid) > :nth-child(n+4) { animation-delay: 340ms; }
+
+/* builder: the form column stays put and its steps arrive one by one */
+.bd-layout > .bd-form { animation: none; }
+.bd-form > .bd-card { animation: slm-in 560ms var(--slm-ease) 120ms backwards; }
+.bd-form > .bd-card:nth-child(2) { animation-delay: 200ms; }
+.bd-form > .bd-card:nth-child(3) { animation-delay: 260ms; }
+.bd-form > .bd-card:nth-child(n+4) { animation-delay: 320ms; }
+
+/* cards lift a little under the pointer, so the page feels touchable */
+:is(.bd-card, .cx-card, .gl-card, .ds-card, .rs-card) { transition: box-shadow 260ms ease-out; }
+:is(.bd-card, .cx-card, .gl-card, .ds-card, .rs-card):hover { box-shadow: 0 24px 48px -36px rgba(58, 21, 23, .35); }
+
+/* slow connections only: "Loading…" waits a moment, so fast loads never flash it */
+.page-loading, .st-loading { animation: slm-fade 300ms ease-out 250ms backwards; }
+
+/* ── 2. tables: rows cascade in, hover is soft ── */
+:is(.st-table, .cx-table, .ds-table, .rs-table) tbody tr { animation: slm-row 420ms ease-out backwards; transition: background-color 160ms ease-out; }
+:is(.st-table, .cx-table, .ds-table, .rs-table) tbody tr:nth-child(2) { animation-delay: 40ms; }
+:is(.st-table, .cx-table, .ds-table, .rs-table) tbody tr:nth-child(3) { animation-delay: 80ms; }
+:is(.st-table, .cx-table, .ds-table, .rs-table) tbody tr:nth-child(4) { animation-delay: 120ms; }
+:is(.st-table, .cx-table, .ds-table, .rs-table) tbody tr:nth-child(5) { animation-delay: 160ms; }
+:is(.st-table, .cx-table, .ds-table, .rs-table) tbody tr:nth-child(n+6) { animation-delay: 200ms; }
+:is(.st-table, .cx-table, .ds-table, .rs-table) tbody tr:hover { background-color: #F4FAF8; }
+
+/* My studies on phones: cards arrive one after another */
+.st-cards > li { animation: slm-row 420ms ease-out backwards; }
+.st-cards > li:nth-child(2) { animation-delay: 50ms; }
+.st-cards > li:nth-child(3) { animation-delay: 100ms; }
+.st-cards > li:nth-child(n+4) { animation-delay: 150ms; }
+
+/* My studies: test templates in the empty state */
+.st-template { transition: translate 180ms var(--slm-ease), box-shadow 180ms ease-out, border-color 160ms ease-out; }
+.st-template:hover { translate: 0 -2px; box-shadow: 0 16px 30px -22px rgba(58, 21, 23, .45); }
+
+/* ── 3. live numbers: bars fill on arrival and glide on every update ── */
+[role='progressbar'] > span,
+.ds-hbar-track > span {
+  transform-origin: 0 50%;
+  animation: slm-fill 1100ms var(--slm-ease) 250ms backwards;
+  transition: width 700ms var(--slm-ease);
+}
+
+/* dashboard: a panelist who joins slides into "Tasting now"; quiet ones fade back */
+.ds-tasting li { animation: slm-side 420ms var(--slm-ease) backwards; transition: opacity 400ms ease-out; }
+.ds-feed li { animation: slm-row 380ms ease-out backwards; }
+
+/* ── 4. results: the radar grows from its centre ── */
+.rc-series, .rc-ref {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: slm-grow 800ms var(--slm-ease) 250ms backwards;
+}
+.rc-tip { animation: slm-fade 140ms ease-out; }
+
+/* ── 5. choices, chips and tabs: state changes ease rather than snap ── */
+:is(.bd-choice, .bd-chip, .rs-chip, .rs-attr-chips button, .rs-seg > *, .shell-link) {
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out, box-shadow 160ms ease-out, scale 110ms ease-out;
+}
+:is(.bd-choice, .bd-chip, .rs-attr-chips button, .rs-seg > *):active { scale: .97; }
+.btn-ghost:active:not(:disabled) { scale: .98; }
+
+/* builder: a newly added sample or attribute pops into its list */
+.bd-list > * { animation: slm-pop 320ms var(--slm-spring) backwards; }
+
+/* messages and the confirm dialog */
+.notice, .bd-saved { animation: slm-pop 260ms var(--slm-ease) backwards; }
+.cd[open]::backdrop { animation: slm-fade 200ms ease-out; }
+
+/* ── 6. long results pages: cards further down reveal as you scroll ── */
+@supports (animation-timeline: view()) {
+  .rs-grid > :nth-child(n+3),
+  .shell-main > .rs-card ~ .rs-card ~ .rs-card {
+    animation: slm-in linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+    animation-delay: 0ms;
+  }
+}
+
+/* ── less motion: everything appears in place, instantly ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-delay: 0ms !important; }
+  .rs-grid > *, .shell-main > .rs-card { animation: none !important; }
+}

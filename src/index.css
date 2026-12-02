@@ -1,0 +1,122 @@
+:root {
+  /* surfaces */
+  --bg: #E3F0ED;            /* teal mist */
+  --surface: #FFFFFF;
+  --paper: #F4F1EC;
+  --ink: #3A1517;           /* deep hibiscus */
+  --ink-muted: #5E4B4C;
+  --line: #D6E5E1;
+  --line-strong: #C9DCD8;
+  /* brand accents */
+  --hibiscus: #3A1517;      /* primary buttons */
+  --hibiscus-soft: #6E2A31;
+  --on-hibiscus: #F4F1EC;
+  --teal: #0E6B66;          /* selected option, success, synced */
+  --teal-ink: #0E5E5A;
+  --teal-tint: #D3EBE6;
+  --mint: #7FD6C9;
+  --alert: #B42318;
+  --alert-ink: #8A1C14;
+  --alert-tint: #FBE9E7;
+  /* shape and space */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --tap: 48px;
+  /* type */
+   --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+a { color: var(--teal); }
+a:hover { color: var(--ink); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+
+/* ── shared pieces ── */
+
+.btn {
+  height: var(--tap);
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+.btn:disabled { cursor: not-allowed; opacity: 0.6; }
+.btn-primary { background: var(--hibiscus); color: var(--on-hibiscus); }
+.btn-primary:hover:not(:disabled) { color: var(--on-hibiscus); transform: translateY(-2px); box-shadow: 0 12px 26px -14px rgba(58, 21, 23, 0.6); }
+.btn-primary:active:not(:disabled) { transform: scale(0.98); }
+.btn-ghost { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line-strong); font-weight: 600; }
+.btn-ghost:hover { color: var(--ink); background: var(--bg); }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 14px; font-weight: 600; }
+.field input {
+  height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 16px;
+}
+.field input:focus { outline: 3px solid var(--mint); outline-offset: 1px; }
+.field .hint { font-size: 13px; color: var(--ink-muted); }
+.field input[aria-invalid='true'] { border: 1.5px solid var(--alert); background: #FFFBFA; }
+.field input[aria-invalid='true']:focus { outline-color: #F3B8B1; }
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--alert-ink);
+  animation: field-error-in 160ms ease-out both;
+}
+.field-error svg { flex: none; margin-top: 1px; }
+@keyframes field-error-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+.notice { padding: 12px 14px; border-radius: var(--radius-md); font-size: 14px; line-height: 1.5; }
+.notice-error { background: var(--alert-tint); color: var(--alert-ink); }
+.notice-ok { background: var(--teal-tint); color: var(--teal-ink); }
+
+.page-loading { min-height: 100vh; display: grid; place-items: center; color: var(--ink-muted); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+
+@keyframes sl-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes sl-enter { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@keyframes sl-sway { from { transform: rotate(-0.8deg); } to { transform: rotate(0.8deg); } }
+@keyframes sl-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}

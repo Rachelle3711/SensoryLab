@@ -1,0 +1,22 @@
+.pp-phone { background: var(--hibiscus); border-radius: 36px; padding: 12px; box-shadow: 0 30px 60px -36px rgba(58, 21, 23, 0.6); }
+.pp-screen { background: var(--bg); border-radius: 26px; padding: 20px 16px; min-height: 440px; display: flex; flex-direction: column; gap: 12px; }
+.pp-empty { margin: auto; text-align: center; color: var(--ink-muted); font-size: 14px; }
+.pp-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-muted); }
+.pp-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.pp-bar span { display: block; height: 100%; border-radius: 999px; background: var(--teal); transition: width 300ms ease-out; }
+.pp-code { text-align: center; display: flex; flex-direction: column; padding-top: 4px; }
+.pp-code span { font-size: 12px; color: var(--ink-muted); }
+.pp-code strong { font-family: var(--font-display); font-size: 32px; font-weight: 800; letter-spacing: 0.06em; }
+.pp-question { font-weight: 700; font-size: 15px; text-align: center; line-height: 1.35; }
+.pp-options { display: flex; flex-direction: column; gap: 6px; }
+.pp-option { height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; padding: 0 12px; font-size: 13px; }
+.pp-more { font-size: 12px; color: var(--ink-muted); text-align: center; }
+.pp-slider { display: flex; flex-direction: column; gap: 8px; padding: 14px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.pp-track { position: relative; height: 6px; border-radius: 999px; background: var(--line); margin: 8px 0; }
+.pp-thumb { position: absolute; top: -7px; left: 58%; width: 20px; height: 20px; border-radius: 50%; background: var(--teal); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(58, 21, 23, 0.3); }
+.pp-anchors { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-muted); }
+.pp-note { font-size: 12px; color: var(--ink-muted); text-align: center; }
+.pp-cups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pp-cup { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+.pp-cup span { font-family: var(--font-display); font-weight: 800; font-size: 14px; }
+.pp-textarea { min-height: 84px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); padding: 10px 12px; font-size: 13px; color: #8A9A97; }

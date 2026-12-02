@@ -1,0 +1,202 @@
+.shell { min-height: 100vh; min-height: 100dvh; display: flex; }
+
+/* ── shared pieces of the menu ── */
+.shell-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.shell-brand:hover { color: var(--ink); }
+
+.shell-group {
+  margin: 22px 12px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  opacity: 0.8;
+}
+.shell-links { display: flex; flex-direction: column; gap: 2px; }
+
+.shell-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+}
+.shell-link svg { flex: none; color: var(--ink-muted); }
+.shell-link:hover { background: var(--bg); color: var(--ink); }
+.shell-link.active { background: var(--teal-tint); color: var(--teal-ink); font-weight: 700; }
+.shell-link.active svg { color: var(--teal-ink); }
+.shell-link.is-soon { color: var(--ink-muted); cursor: default; }
+.shell-link.is-soon:hover { background: none; }
+.shell-soon { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--bg); color: var(--teal-ink); }
+
+.shell-me {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px 4px 10px;
+  border-top: 1px solid var(--line);
+}
+.shell-avatar {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hibiscus);
+  color: var(--mint);
+  font-weight: 700;
+  font-size: 14px;
+}
+.shell-me-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.shell-me-text strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-me-text span { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.shell-icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+.shell-icon-btn:hover { background: var(--bg); color: var(--ink); }
+
+/* ── computers: sidebar ── */
+.shell-side {
+  flex: none;
+  width: 256px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 24px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+}
+.shell-side > .shell-brand { padding: 0 10px 6px; }
+
+.shell-bar, .shell-drawer { display: none; }
+
+/* ── the page ── */
+.shell-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 1180px;
+  padding: 36px 48px 64px;
+}
+
+/* back button above the page title */
+.shell-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px 0 10px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+.shell-back svg { transition: translate 200ms cubic-bezier(.2, .8, .2, 1); }
+.shell-back:hover { color: var(--ink); background: var(--teal-tint); border-color: var(--teal-tint); }
+.shell-back:hover svg { translate: -3px 0; }
+
+/* the back button replaces the small text breadcrumbs */
+.shell-main :is(.bd-crumbs, .cx-crumbs, .gl-crumbs, .ds-crumbs, .rs-crumbs) { display: none; }
+
+/* ── tablets and phones: top bar + slide-out drawer ── */
+@media (max-width: 900px) {
+  .shell { flex-direction: column; }
+  .shell-side { display: none; }
+
+  .shell-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 8px 10px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .shell-bar .shell-brand { font-size: 18px; }
+  .shell-bar .shell-brand svg, .shell-bar .shell-brand img { width: 30px; height: 30px; }
+  .shell-bar-add { margin-left: auto; background: var(--hibiscus); color: var(--mint); border-radius: 50%; width: 42px; height: 42px; }
+  .shell-bar-add:hover { background: var(--hibiscus-soft); color: var(--mint); }
+
+  .shell-drawer {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: min(320px, 86vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 24px 0 60px -30px rgba(58, 21, 23, 0.5);
+    translate: -100% 0;
+    transition: translate 300ms cubic-bezier(.2, .8, .2, 1), overlay 300ms allow-discrete, display 300ms allow-discrete;
+  }
+  .shell-drawer:not([open]) { display: none; }
+  .shell-drawer[open] { translate: 0 0; }
+  @starting-style { .shell-drawer[open] { translate: -100% 0; } }
+  .shell-drawer::backdrop { background: rgba(58, 21, 23, 0); transition: background-color 300ms ease-out, overlay 300ms allow-discrete, display 300ms allow-discrete; }
+  .shell-drawer[open]::backdrop { background: rgba(58, 21, 23, 0.45); }
+  @starting-style { .shell-drawer[open]::backdrop { background: rgba(58, 21, 23, 0); } }
+
+  .shell-drawer-panel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px 16px;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .shell-drawer-top { display: flex; align-items: center; justify-content: space-between; padding-left: 8px; }
+  .shell-drawer .shell-link { min-height: 50px; font-size: 16px; }
+
+  .shell-main { padding: 20px 20px 48px; max-width: none; }
+  .shell-back { margin-bottom: 14px; }
+}
+
+@media (max-width: 380px) {
+  .shell-main { padding-left: 16px; padding-right: 16px; }
+}

@@ -1,0 +1,46 @@
+.cx-muted { color: var(--ink-muted); font-size: 14px; line-height: 1.5; }
+.cx-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.cx-header h1 { font-size: 24px; margin-top: 6px; }
+.cx-crumbs { font-size: 14px; color: var(--ink-muted); }
+.cx-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cx-banner { margin-bottom: 20px; }
+
+.cx-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.cx-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.cx-card h2 { font-size: 17px; }
+.cx-card h3 { font-family: var(--font-body); font-size: 15px; margin-top: 6px; }
+.cx-codes { flex: 1 1 340px; }
+.cx-serving { flex: 2 1 480px; min-width: 0; }
+
+.cx-code-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cx-code-list li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.cx-code { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: 0.04em; min-width: 60px; }
+.cx-code-name { display: flex; flex-direction: column; font-size: 15px; }
+.cx-code-name span { font-size: 13px; color: var(--ink-muted); }
+
+.cx-label-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; }
+.cx-label { aspect-ratio: 1; border-radius: 50%; border: 2px dashed #9FC3BC; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 17px; }
+.cx-print-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.cx-copies { width: 160px; }
+.cx-copies input { height: var(--tap); border-radius: var(--radius-md); border: 1px solid var(--line-strong); padding: 0 12px; font-size: 15px; }
+
+.cx-serving-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cx-mode { padding: 6px 12px; border-radius: 999px; background: var(--teal-tint); color: var(--teal-ink); font-size: 13px; font-weight: 700; }
+.cx-rounds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.cx-rounds li { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: #F7FBFA; }
+.cx-round-no { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-ink); }
+.cx-round-code { font-family: var(--font-display); font-weight: 800; font-size: 28px; letter-spacing: 0.04em; }
+.cx-round-name { font-size: 13px; color: var(--ink-muted); }
+.cx-round-rinse { font-size: 12px; font-weight: 600; color: var(--teal-ink); }
+.cx-warn { font-size: 14px; }
+
+.cx-table-wrap { overflow-x: auto; }
+.cx-table { width: 100%; min-width: 420px; border-collapse: collapse; font-size: 15px; }
+.cx-table th { text-align: left; font-size: 13px; color: var(--ink-muted); font-weight: 600; padding: 10px 12px; }
+.cx-table td { padding: 11px 12px; border-top: 1px solid #E3ECE9; font-weight: 600; }
+.cx-cell-code { font-family: var(--font-display); font-weight: 700; font-size: 14px; }
+.cx-more { align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px dashed #9FC3BC; background: transparent; font-weight: 600; cursor: pointer; }
+
+/* triangle tests: both codes side by side, and the order column */
+.cx-code-list li .cx-code + .cx-code { margin-left: -4px; }
+.cx-order { font-weight: 700; letter-spacing: 0.08em; color: var(--ink-muted); }

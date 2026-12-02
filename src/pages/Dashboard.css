@@ -1,0 +1,92 @@
+.ds-muted { color: var(--ink-muted); font-size: 14px; line-height: 1.5; font-weight: 400; margin: 0; }
+.ds-crumbs { font-size: 14px; color: var(--ink-muted); }
+.ds-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.ds-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.ds-title-row h1 { font-size: 24px; }
+.ds-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ds-close-btn { background: transparent; border: 1.5px solid var(--alert); color: var(--alert-ink); }
+.ds-close-btn:hover { background: var(--alert-tint); }
+
+.ds-conn { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.ds-conn > span { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ds-conn.is-live { background: var(--teal-tint); color: var(--teal-ink); }
+.ds-conn.is-live > span { animation: ds-pulse 1.6s ease-in-out infinite; }
+.ds-conn.is-poll { background: #FFF6E5; color: #6B4A0E; }
+.ds-conn.is-off { background: var(--alert-tint); color: var(--alert-ink); }
+@keyframes ds-pulse { 50% { opacity: 0.3; } }
+
+.ds-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; min-width: 0; }
+.ds-card h2 { font-size: 17px; }
+.ds-card h3 { font-family: var(--font-body); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px; }
+.ds-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.ds-small { height: 40px; padding: 0 14px; font-size: 14px; }
+.ds-not-live { max-width: 560px; margin-top: 16px; align-items: flex-start; }
+.ds-not-live h1 { font-size: 22px; }
+
+.ds-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 0 20px; }
+.ds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+@media (max-width: 1000px) { .ds-top, .ds-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* progress */
+.ds-big { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ds-big strong { font-family: var(--font-display); font-size: 56px; font-weight: 800; line-height: 1; }
+.ds-big span { font-size: 18px; font-weight: 600; color: var(--ink-muted); }
+.ds-bar { height: 14px; border-radius: 999px; background: var(--teal-tint); overflow: hidden; }
+.ds-bar span { display: block; height: 100%; border-radius: 999px; background: var(--teal); transition: width 400ms ease-out; }
+.ds-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-muted); }
+.ds-counts strong { color: var(--ink); font-size: 16px; }
+
+/* tasting now */
+.ds-tasting { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+.ds-tasting li { display: grid; grid-template-columns: 52px 1fr auto; grid-template-areas: "no round dots" "no when when"; align-items: center; column-gap: 12px; row-gap: 2px; padding: 10px 14px; border-radius: var(--radius-md); background: #F7FBFA; border: 1px solid var(--line); }
+.ds-tasting li.is-quiet { background: #FFF6E5; border-color: #F2D9A7; }
+.ds-pno { grid-area: no; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+.ds-round { grid-area: round; font-size: 14px; font-weight: 600; }
+.ds-round strong { font-family: var(--font-display); letter-spacing: 0.04em; }
+.ds-when { grid-area: when; font-size: 13px; color: var(--ink-muted); }
+.is-quiet .ds-when { color: #6B4A0E; font-weight: 600; }
+.ds-dots { grid-area: dots; display: inline-flex; gap: 4px; }
+.ds-dots i { width: 10px; height: 10px; border-radius: 50%; background: #D6E5E1; }
+.ds-dots i.on { background: var(--teal); }
+
+/* activity */
+.ds-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ds-feed li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #E3ECE9; font-size: 14px; font-weight: 600; }
+.ds-feed li:first-child { border-top: 0; }
+.ds-feed li.is-done span::before { content: '✓ '; color: var(--teal); }
+.ds-feed time { color: var(--ink-muted); font-weight: 400; white-space: nowrap; }
+
+/* make-up bars */
+.ds-makeup { display: flex; flex-direction: column; gap: 6px; }
+.ds-hbar { display: grid; grid-template-columns: 130px 1fr 32px; align-items: center; gap: 10px; font-size: 14px; }
+.ds-hbar-label { font-weight: 600; }
+.ds-hbar-track { height: 10px; border-radius: 999px; background: #EEF4F2; overflow: hidden; }
+.ds-hbar-track span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--teal); transition: width 400ms ease-out; }
+.ds-hbar-n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* tables */
+.ds-table-wrap { overflow-x: auto; }
+.ds-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ds-table th, .ds-table td { padding: 10px 12px; text-align: left; white-space: nowrap; }
+.ds-table thead th { font-size: 13px; color: var(--ink-muted); font-weight: 600; }
+.ds-table tbody th, .ds-table tbody td { border-top: 1px solid #E3ECE9; }
+.ds-table tbody th { font-weight: 600; }
+.ds-code { font-family: var(--font-display); font-size: 12px; color: var(--ink-muted); letter-spacing: 0.04em; margin-left: 4px; }
+
+.ds-scores:not(.is-open) { background: repeating-linear-gradient(135deg, #FFFFFF 0 12px, #F7FAF9 12px 24px); }
+.ds-scores:not(.is-open) .btn { align-self: flex-start; }
+
+@media (max-width: 760px) {
+  .ds-card { padding: 18px; }
+  .ds-big strong { font-size: 44px; }
+  .ds-hbar { grid-template-columns: 100px 1fr 28px; }
+  .ds-actions { width: 100%; }
+  .ds-actions .btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-conn.is-live > span { animation: none; }
+  .ds-bar span, .ds-hbar-track span { transition: none; }
+}
+/* triangle tests: the preliminary count */
+.ds-triangle { font-size: 16px; line-height: 1.6; }
+.ds-triangle strong { font-family: var(--font-display); font-size: 22px; }

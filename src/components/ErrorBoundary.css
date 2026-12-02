@@ -1,0 +1,19 @@
+.eb { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); }
+.eb-card {
+  width: min(460px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.eb-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+.eb-card h1 { font-size: 24px; }
+.eb-card p { color: var(--ink-muted); line-height: 1.55; }
+.eb-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.eb-actions .btn { flex: 1 1 160px; }
+.eb-details { font-size: 13px; color: var(--ink-muted); }
+.eb-details summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.eb-details code { display: block; margin-top: 6px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); white-space: pre-wrap; word-break: break-word; font-size: 13px; }
