@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import ConfirmDialog from './ConfirmDialog'
 import Logo from './Logo'
 import { savedTheme, setDarkMode, type Theme } from '../lib/theme'
 import './AppShell.css'
@@ -59,6 +60,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [theme, setTheme] = useState<Theme>(savedTheme)
+  const [askSignOut, setAskSignOut] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
   const back = parentOf(pathname)
 
   function toggleTheme() {
@@ -86,7 +89,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
   // a new page always starts with the drawer shut
   useEffect(() => { drawer.current?.close() }, [pathname])
 
+  // ask first, so a stray tap doesn't sign anyone out
+  function confirmSignOut() {
+    drawer.current?.close()
+    setAskSignOut(true)
+  }
+
   async function signOut() {
+    setSigningOut(true)
     await supabase.auth.signOut()
     navigate('/get-started?mode=login', { replace: true })
   }
@@ -132,7 +142,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <strong>{name || 'Researcher'}</strong>
           <span>{email}</span>
         </span>
-        <button type="button" className="shell-icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out">
+        <button type="button" className="shell-icon-btn" onClick={confirmSignOut} aria-label="Sign out" title="Sign out">
           <Icon size={19}>{ICONS.signout}</Icon>
         </button>
       </div>
@@ -187,6 +197,17 @@ export default function AppShell({ children }: { children: ReactNode }) {
         )}
         {children}
       </main>
+
+      <ConfirmDialog
+        open={askSignOut}
+        title="Sign out of SensoryLab?"
+        confirmLabel="Sign out"
+        busy={signingOut}
+        onConfirm={signOut}
+        onCancel={() => setAskSignOut(false)}
+      >
+        <p>You’ll need your email and password, or Google, to sign back in. Live studies keep collecting answers while you’re away.</p>
+      </ConfirmDialog>
     </div>
   )
 }

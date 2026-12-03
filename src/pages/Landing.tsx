@@ -7,6 +7,9 @@ import "./Landing.css";
 
 const YEAR = new Date().getFullYear();
 
+// Your contact email comes from .env.local and Vercel (VITE_SUPPORT_EMAIL), as on the Help page.
+const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL ?? "").trim();
+
 // The sentence that lights up word by word as it scrolls into view.
 const SENTENCE =
   "Paper ballots, hand-typed scores and a week in SPSS. Or one QR code, and your results before the cups are cleared.";
@@ -823,7 +826,13 @@ export default function Landing() {
         <div>
           <a href="#how">How it works</a>
           <a href="#for">Who it’s for</a>
-          <a href="mailto:[YOUR EMAIL]">Contact</a>
+          {SUPPORT_EMAIL && (
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("About SensoryLab")}`}
+            >
+              Contact
+            </a>
+          )}
         </div>
         <span>© {YEAR} SensoryLab</span>
       </footer>
