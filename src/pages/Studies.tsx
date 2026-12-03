@@ -242,6 +242,7 @@ function StudyMenu({ study, onSaveTemplate, onDelete }: MenuProps) {
             style={{ top: pos.top, left: pos.left, width: MENU_WIDTH }}
             onKeyDown={onMenuKey}
           >
+            {/* 1. the page links, one per line */}
             {items.map((a) => (
               <Link
                 key={a.label}
@@ -249,55 +250,6 @@ function StudyMenu({ study, onSaveTemplate, onDelete }: MenuProps) {
                 role="menuitem"
                 className="st-menu-item"
               >
-                <div className="st-menu-sep" role="separator" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="st-menu-item"
-                  onClick={() => {
-                    setPos(null);
-                    onSaveTemplate(study);
-                  }}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    {ACTION_ICONS.template}
-                  </svg>
-                  Save as template
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="st-menu-item st-menu-danger"
-                  onClick={() => {
-                    setPos(null);
-                    onDelete(study);
-                  }}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    {ACTION_ICONS.trash}
-                  </svg>
-                  {study.status === "draft" ? "Discard draft" : "Delete study"}
-                </button>
                 <svg
                   width="18"
                   height="18"
@@ -314,6 +266,57 @@ function StudyMenu({ study, onSaveTemplate, onDelete }: MenuProps) {
                 {a.label}
               </Link>
             ))}
+
+            {/* 2. then, once, a line and the two extra actions */}
+            <div className="st-menu-sep" role="separator" />
+            <button
+              type="button"
+              role="menuitem"
+              className="st-menu-item"
+              onClick={() => {
+                setPos(null);
+                onSaveTemplate(study);
+              }}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {ACTION_ICONS.template}
+              </svg>
+              Save as template
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="st-menu-item st-menu-danger"
+              onClick={() => {
+                setPos(null);
+                onDelete(study);
+              }}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {ACTION_ICONS.trash}
+              </svg>
+              {study.status === "draft" ? "Discard draft" : "Delete study"}
+            </button>
           </div>,
           pos.host,
         )}
@@ -428,6 +431,7 @@ export default function Studies() {
     });
     setToTemplate(null);
   }
+
   useEffect(() => {
     async function load() {
       const [profile, list] = await Promise.all([
@@ -587,7 +591,11 @@ export default function Studies() {
                     </td>
                     <td>{shortDate(s.created_at)}</td>
                     <td className="st-row-actions">
-                    <StudyMenu study={s} onSaveTemplate={askTemplate} onDelete={askDelete} />
+                      <StudyMenu
+                        study={s}
+                        onSaveTemplate={askTemplate}
+                        onDelete={askDelete}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -606,7 +614,11 @@ export default function Studies() {
                   <span className="st-card-date">
                     {shortDate(s.created_at)}
                   </span>
-                  <StudyMenu study={s} onSaveTemplate={askTemplate} onDelete={askDelete} />
+                  <StudyMenu
+                    study={s}
+                    onSaveTemplate={askTemplate}
+                    onDelete={askDelete}
+                  />
                 </div>
                 <Link to={studyHome(s)} className="st-card-title">
                   {s.title}
@@ -619,51 +631,93 @@ export default function Studies() {
           </ul>
         </>
       )}
-      <ConfirmDialog
-  open={toDelete !== null}
-  title={toDelete?.status === 'draft' ? 'Discard this draft?' : `Delete “${toDelete?.title ?? ''}”?`}
-  confirmLabel={toDelete?.status === 'draft' ? 'Discard draft' : 'Delete study'}
-  danger
-  busy={busy || answers === null}
-  confirmDisabled={(answers ?? 0) > 0 && typed.trim().toUpperCase() !== 'DELETE'}
-  onConfirm={confirmDelete}
-  onCancel={() => setToDelete(null)}
->
-  {answers === null ? (
-    <p>Checking this study…</p>
-  ) : answers === 0 ? (
-    <p><strong>{toDelete?.title}</strong>, its samples and questions will be removed. No panelist has answered yet, so no results are lost.</p>
-  ) : (
-    <>
-      <p>
-        This deletes <strong>{toDelete?.title}</strong>, its codes and the answers from <strong>{answers} panelist{answers === 1 ? '' : 's'}</strong>.
-        {toDelete?.status === 'live' ? ' The QR code stops working straight away.' : ''} Download the results first if you need them. This can’t be undone.
-      </p>
-      <div className="field">
-        <label htmlFor="type-delete">Type DELETE to confirm</label>
-        <input id="type-delete" autoComplete="off" autoCapitalize="characters" value={typed} onChange={(e) => setTyped(e.target.value)} />
-      </div>
-    </>
-  )}
-  {dialogError && <p className="notice notice-error" role="alert">{dialogError}</p>}
-</ConfirmDialog>
 
-<ConfirmDialog
-  open={toTemplate !== null}
-  title="Save as a template"
-  confirmLabel="Save template"
-  busy={busy}
-  confirmDisabled={!templateName.trim()}
-  onConfirm={confirmTemplate}
-  onCancel={() => setToTemplate(null)}
->
-  <p>Keeps this study’s questions, scale, serving order, panel size and allergen note, so your next study can start from them. Samples aren’t copied.</p>
-  <div className="field">
-    <label htmlFor="template-name">Template name</label>
-    <input id="template-name" value={templateName} onChange={(e) => setTemplateName(e.target.value)} />
-  </div>
-  {dialogError && <p className="notice notice-error" role="alert">{dialogError}</p>}
-</ConfirmDialog>
+      <ConfirmDialog
+        open={toDelete !== null}
+        title={
+          toDelete?.status === "draft"
+            ? "Discard this draft?"
+            : `Delete “${toDelete?.title ?? ""}”?`
+        }
+        confirmLabel={
+          toDelete?.status === "draft" ? "Discard draft" : "Delete study"
+        }
+        danger
+        busy={busy || answers === null}
+        confirmDisabled={
+          (answers ?? 0) > 0 && typed.trim().toUpperCase() !== "DELETE"
+        }
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      >
+        {answers === null ? (
+          <p>Checking this study…</p>
+        ) : answers === 0 ? (
+          <p>
+            <strong>{toDelete?.title}</strong>, its samples and questions will
+            be removed. No panelist has answered yet, so no results are lost.
+          </p>
+        ) : (
+          <>
+            <p>
+              This deletes <strong>{toDelete?.title}</strong>, its codes and the
+              answers from{" "}
+              <strong>
+                {answers} panelist{answers === 1 ? "" : "s"}
+              </strong>
+              .
+              {toDelete?.status === "live"
+                ? " The QR code stops working straight away."
+                : ""}{" "}
+              Download the results first if you need them. This can’t be undone.
+            </p>
+            <div className="field">
+              <label htmlFor="type-delete">Type DELETE to confirm</label>
+              <input
+                id="type-delete"
+                autoComplete="off"
+                autoCapitalize="characters"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+              />
+            </div>
+          </>
+        )}
+        {dialogError && (
+          <p className="notice notice-error" role="alert">
+            {dialogError}
+          </p>
+        )}
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={toTemplate !== null}
+        title="Save as a template"
+        confirmLabel="Save template"
+        busy={busy}
+        confirmDisabled={!templateName.trim()}
+        onConfirm={confirmTemplate}
+        onCancel={() => setToTemplate(null)}
+      >
+        <p>
+          Keeps this study’s questions, scale, serving order, panel size and
+          allergen note, so your next study can start from them. Samples aren’t
+          copied.
+        </p>
+        <div className="field">
+          <label htmlFor="template-name">Template name</label>
+          <input
+            id="template-name"
+            value={templateName}
+            onChange={(e) => setTemplateName(e.target.value)}
+          />
+        </div>
+        {dialogError && (
+          <p className="notice notice-error" role="alert">
+            {dialogError}
+          </p>
+        )}
+      </ConfirmDialog>
     </AppShell>
   );
 }

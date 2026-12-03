@@ -25,12 +25,12 @@ const ICONS = {
 const WORKSPACE: Item[] = [
   { label: 'My studies', to: '/studies', icon: ICONS.studies, end: true },
   { label: 'New study', to: '/studies/new', icon: ICONS.add, end: true },
- { label: 'Panelists', to: '/panelists', icon: ICONS.panelists, end: true },
-{ label: 'Templates', to: '/templates', icon: ICONS.templates, end: true },
+  { label: 'Panelists', to: '/panelists', icon: ICONS.panelists, end: true },
+  { label: 'Templates', to: '/templates', icon: ICONS.templates, end: true },
 ]
 const ACCOUNT: Item[] = [
   { label: 'Settings', to: '/settings', icon: ICONS.settings, end: true },
-  { label: 'Help & feedback', to: 'mailto:[YOUR EMAIL]?subject=SensoryLab%20feedback', icon: ICONS.help },
+  { label: 'Help & feedback', to: '/help', icon: ICONS.help, end: true },
   { label: 'SensoryLab website', to: '/', icon: ICONS.home, end: true },
 ]
 
@@ -61,16 +61,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(savedTheme)
   const back = parentOf(pathname)
 
- function toggleTheme() {
-  setDarkMode(theme !== 'dark')
-}
+  function toggleTheme() {
+    setDarkMode(theme !== 'dark')
+  }
 
-// Settings has the same switch: stay in step with it
-useEffect(() => {
-  const onTheme = (e: Event) => setTheme((e as CustomEvent<Theme>).detail)
-  window.addEventListener('sl-theme', onTheme)
-  return () => window.removeEventListener('sl-theme', onTheme)
-}, [])
+  // Settings has the same switch: stay in step with it
+  useEffect(() => {
+    const onTheme = (e: Event) => setTheme((e as CustomEvent<Theme>).detail)
+    window.addEventListener('sl-theme', onTheme)
+    return () => window.removeEventListener('sl-theme', onTheme)
+  }, [])
 
   useEffect(() => {
     let alive = true

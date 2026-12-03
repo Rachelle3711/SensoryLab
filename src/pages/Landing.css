@@ -244,16 +244,16 @@
   .lp-step, .lp-say { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .lp-step-rev > :first-child { order: 0; }
   .lp-hide-sm { display: none !important; }
-  .lp-ire-hero > img:first-child { height: 400px; }
-  .lp-ire-cta > img:first-child { height: 260px; }
-  .lp-hero-ire { min-height: 440px; }
-  .lp-bubble-wrap { right: -20px; top: -80px; width: 180px; }
+  /* phones and tablets: no Ire, the words carry the page */
+  .lp-hero-ire, .lp-cta-ire { display: none; }
+  .lp-hero-copy { padding-bottom: 64px; }
+  .lp-cta-copy { padding: 64px 0; }
   .lp-section { padding-top: 90px; }
   .lp-how { gap: 80px; }
   .lp-included { padding: 40px 26px; border-radius: 32px; }
 }
 @media (max-width: 560px) {
-  .lp-grain-1 { display: none; }
+  .lp-grain-1, .lp-grain-2 { display: none; }
   .lp-nav { padding: 12px 18px; }
   .lp-hero-inner, .lp-section, .lp-cta-inner, .lp-footer { padding-left: 20px; padding-right: 20px; }
   .lp-flow { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.4fr); padding: 18px; }

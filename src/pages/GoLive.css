@@ -53,22 +53,3 @@
 .gl-header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .gl-dash-link { font-size: 14px; font-weight: 700; color: var(--teal-ink); text-decoration: none; align-self: flex-start; }
 .gl-dash-link:hover { text-decoration: underline; }
-/* forgot password + Google */
-.gs-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.gs-forgot { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--teal); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent; transition: text-decoration-color 160ms; }
-.gs-forgot:hover { text-decoration-color: currentColor; }
-.gs-back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border: 0; background: none; padding: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--teal); cursor: pointer; }
-.gs-back-link svg { transition: translate 200ms cubic-bezier(.2,.8,.2,1); }
-.gs-back-link:hover svg { translate: -3px 0; }
-.gs-google { height: 50px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 12px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 700 15px var(--font-body); cursor: pointer; transition: background-color 160ms ease-out, border-color 160ms, scale 120ms ease-out; }
-.gs-google:hover:not(:disabled) { background: var(--bg); border-color: var(--teal); }
-.gs-google:active:not(:disabled) { scale: .98; }
-.gs-google:disabled { opacity: .65; cursor: not-allowed; }
-.gs-or { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-muted); }
-.gs-or::before, .gs-or::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); }
-
-/* reset password page: the card on its own, centred */
-.gs-main-solo { align-content: center; }
-.gs-solo { flex: 0 1 440px; max-width: 440px; margin-bottom: 0; }
-.gs-done-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--teal-tint); color: var(--teal); }
-a.gs-submit, a.gs-submit:hover { color: var(--on-hibiscus); text-decoration: none; }

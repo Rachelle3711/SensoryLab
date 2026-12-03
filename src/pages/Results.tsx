@@ -872,13 +872,13 @@ function TriangleResults({
   const pText = formatP(r.p);
   const who = `${r.correct} of ${r.n} panelist${r.n === 1 ? "" : "s"}`;
   const headline = sig
-    ? `${who} panelists (${pct(r.pc)}) picked the odd sample, more than the ${r.need05} needed. The two samples are perceptibly different (${pText}).`
-    : `${who} panelists (${pct(r.pc)}) picked the odd sample. ${r.need05 === null ? "The panel is too small to show a difference" : `At least ${r.need05} were needed`}, so no difference was shown (${pText}).`;
+    ? `${who} (${pct(r.pc)}) picked the odd sample, more than the ${r.need05} needed. The two samples are perceptibly different (${pText}).`
+    : `${who} (${pct(r.pc)}) picked the odd sample. ${r.need05 === null ? "The panel is too small to show a difference" : `At least ${r.need05} were needed`}, so no difference was shown (${pText}).`;
 
   const methods = [
     `A triangle test (ISO 4120) was carried out with ${r.n} untrained panelist${r.n === 1 ? "" : "s"}${sexPart}.`,
     `Each panelist received three samples coded with three-digit random numbers, two of one sample and one of the other, presented from left to right in one of the six possible orders, balanced across panelists, and was asked to identify the odd sample (forced choice).`,
-    `${who} panelists identified the odd sample correctly.`,
+    `${who} identified the odd sample correctly.`,
     `The number of correct responses was compared with the binomial distribution (chance probability 1/3, one-tailed); the samples were ${sig ? "significantly different" : "not significantly different"} at α = 0.05 (${pText}).`,
   ].join(" ");
 

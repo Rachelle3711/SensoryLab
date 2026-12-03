@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { supabase } from '../lib/supabase'
 import Logo from '../components/Logo'
 import './GetStarted.css'
+import EyeIcon from '../components/EyeIcon'
 
 type Mode = 'signup' | 'login' | 'forgot'
 type Role = 'student' | 'lecturer' | 'company'
@@ -356,7 +357,7 @@ export default function GetStarted() {
                   placeholder={isSignup ? 'At least 8 characters' : 'Your password'}
                 />
                 <button type="button" className="gs-show" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword} aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                  {showPassword ? 'Hide' : 'Show'}
+                  <EyeIcon open={!showPassword} />
                 </button>
               </div>
               {fieldError('password')}

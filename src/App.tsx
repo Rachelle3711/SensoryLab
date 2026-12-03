@@ -14,6 +14,7 @@ import Panel from './pages/Panel'
 import Panelists from './pages/Panelists'
 import Templates from './pages/Templates'
 import Settings from './pages/Settings'
+import Help from './pages/Help'
 
 // Loaded only when a researcher opens results, so panelists' phones never download the statistics code.
 const Results = lazy(() => import('./pages/Results'))
@@ -35,8 +36,9 @@ export default function App() {
       <Route path="/studies/:id/dashboard" element={<RequireAuth><Suspense fallback={<p className="page-loading">Loading dashboard…</p>}><Dashboard /></Suspense></RequireAuth>} />
       <Route path="/studies/:id/results" element={<RequireAuth><Suspense fallback={<p className="page-loading">Loading results…</p>}><Results /></Suspense></RequireAuth>} />
       <Route path="/panelists" element={<RequireAuth><Panelists /></RequireAuth>} />
-<Route path="/templates" element={<RequireAuth><Templates /></RequireAuth>} />
-<Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
+      <Route path="/templates" element={<RequireAuth><Templates /></RequireAuth>} />
+      <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
+      <Route path="/help" element={<RequireAuth><Help /></RequireAuth>} />
       <Route path="/join" element={<JoinCode />} />
       <Route path="/join/:code" element={<Panel />} />
       <Route path="*" element={<Navigate to="/" replace />} />
