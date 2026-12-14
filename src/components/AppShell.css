@@ -200,3 +200,6 @@
 @media (max-width: 380px) {
   .shell-main { padding-left: 16px; padding-right: 16px; }
 }
+/* profile photo in the menu */
+.shell-avatar { overflow: hidden; }
+.shell-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }

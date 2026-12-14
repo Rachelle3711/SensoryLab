@@ -1,9 +1,16 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { supabase } from "../lib/supabase";
 import { savedTheme, setDarkMode, type Theme } from "../lib/theme";
+import {
+  announceProfile,
+  googlePhoto,
+  removeAllAvatarFiles,
+  removeAvatar,
+  uploadAvatar,
+} from "../lib/avatar";
 import "./Account.css";
 import "./Settings.css";
 
@@ -221,6 +228,13 @@ export default function Settings() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [email, setEmail] = useState("");
   const [google, setGoogle] = useState(false);
+  // profile photo: the one they uploaded, else the one Google gave them, else initials
+  const [photo, setPhoto] = useState("");
+  const [googleSrc, setGoogleSrc] = useState("");
+  const [photoBroken, setPhotoBroken] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
   const [dark, setDark] = useState(() => savedTheme() === "dark");
 
   // which row is open (only one at a time; all start closed), and drafts for typed fields
@@ -257,21 +271,22 @@ export default function Settings() {
     let alive = true;
     Promise.all([
       supabase.auth.getSession(),
-      supabase
-        .from("researchers")
-        .select("full_name, role, institution, defaults")
-        .maybeSingle(),
+      // '*' so this still works before 06_profile_photo.sql adds the photo column
+      supabase.from("researchers").select("*").maybeSingle(),
     ]).then(([s, r]) => {
       if (!alive) return;
       const user = s.data.session?.user;
       setEmail(user?.email ?? "");
       setGoogle(user?.app_metadata?.provider === "google");
+      setGoogleSrc(googlePhoto(user));
       const row = r.data as
         | (Omit<Profile, "defaults" | "institution"> & {
             institution: string | null;
             defaults?: Partial<Defaults>;
+            avatar_url?: string | null;
           })
         | null;
+      setPhoto(row?.avatar_url ?? "");
       setProfile({
         full_name: row?.full_name ?? "",
         role: row?.role ?? "student",
@@ -321,9 +336,51 @@ export default function Settings() {
       );
       return false;
     }
+    if (next.full_name !== before.full_name)
+      announceProfile({ full_name: next.full_name });
     setStatus("saved");
     hideTimer.current = window.setTimeout(() => setStatus("idle"), 2200);
     return true;
+  }
+
+  async function changePhoto(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // so choosing the same file again still works
+    if (!file) return;
+    setPhotoBusy(true);
+    setPhotoError("");
+    setStatus("saving");
+    window.clearTimeout(hideTimer.current);
+    try {
+      const url = await uploadAvatar(file);
+      setPhoto(url);
+      setPhotoBroken(false);
+      setStatus("saved");
+      hideTimer.current = window.setTimeout(() => setStatus("idle"), 2200);
+    } catch (err) {
+      setStatus("idle");
+      setPhotoError(err instanceof Error ? err.message : "Couldn’t save your photo. Try again.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function deletePhoto() {
+    setPhotoBusy(true);
+    setPhotoError("");
+    setStatus("saving");
+    try {
+      await removeAvatar();
+      setPhoto("");
+      setPhotoBroken(false);
+      setStatus("saved");
+      hideTimer.current = window.setTimeout(() => setStatus("idle"), 2200);
+    } catch (err) {
+      setStatus("idle");
+      setPhotoError(err instanceof Error ? err.message : "Couldn’t remove your photo. Try again.");
+    } finally {
+      setPhotoBusy(false);
+    }
   }
 
   const setD = (patch: Partial<Defaults>) =>
@@ -374,6 +431,7 @@ export default function Settings() {
   async function deleteAccount() {
     setDeleting(true);
     setDeleteError("");
+    await removeAllAvatarFiles(); // the photo goes too
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setDeleting(false);
@@ -389,6 +447,7 @@ export default function Settings() {
   }
 
   const d = profile.defaults;
+  const shownPhoto = photoBroken ? "" : photo || googleSrc;
   const roleLabel = ROLES.find((r) => r.value === profile.role)?.label ?? "";
 
   return (
@@ -398,9 +457,41 @@ export default function Settings() {
 
         {/* ---------- profile banner ---------- */}
         <section className="se-hero" aria-label="Your profile">
-          <span className="se-avatar" aria-hidden="true">
-            {initials(profile.full_name)}
-          </span>
+          <div className="se-avatar-wrap">
+            <span className="se-avatar" aria-hidden="true">
+              {shownPhoto ? (
+                <img
+                  src={shownPhoto}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  onError={() => setPhotoBroken(true)}
+                />
+              ) : (
+                initials(profile.full_name)
+              )}
+              {photoBusy && <span className="se-avatar-busy" />}
+            </span>
+            <button
+              type="button"
+              className="se-avatar-btn"
+              onClick={() => photoInput.current?.click()}
+              disabled={photoBusy}
+              aria-label={photo ? "Change profile photo" : "Add a profile photo"}
+              title={photo ? "Change photo" : "Add photo"}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            </button>
+            <input
+              ref={photoInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/*"
+              hidden
+              onChange={changePhoto}
+            />
+          </div>
           <div className="se-hero-text">
             <strong>{profile.full_name || "Your name"}</strong>
             <span>{email}</span>
@@ -422,8 +513,51 @@ export default function Settings() {
           )}
         </section>
 
+        {photoError && (
+          <p className="notice notice-error se-photo-error" role="alert">
+            {photoError}
+          </p>
+        )}
+
         {editProfile && (
           <section className="se-profile-edit" aria-label="Edit your profile">
+            <div className="field">
+              <span className="se-field-label">Profile photo</span>
+              <div className="se-photo-row">
+                <span className="se-photo-preview" aria-hidden="true">
+                  {shownPhoto ? (
+                    <img src={shownPhoto} alt="" referrerPolicy="no-referrer" />
+                  ) : (
+                    initials(draft.full_name || profile.full_name)
+                  )}
+                </span>
+                <div className="se-photo-actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => photoInput.current?.click()}
+                    disabled={photoBusy}
+                  >
+                    {photoBusy ? "Saving…" : photo ? "Change photo" : "Upload photo"}
+                  </button>
+                  {photo && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost se-photo-remove"
+                      onClick={deletePhoto}
+                      disabled={photoBusy}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+              <span className="hint">
+                {google && !photo
+                  ? "You’re using your Google photo. Upload one to use a different photo here."
+                  : "JPG or PNG. It’s cropped to a square and shown in your menu."}
+              </span>
+            </div>
             <div className="field">
               <label htmlFor="full-name">Full name</label>
               <input

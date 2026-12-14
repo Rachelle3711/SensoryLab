@@ -1,14 +1,19 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Logo from "../components/Logo";
 import { HEDONIC_LABELS } from "../lib/study";
 import "./Landing.css";
+import { useScrollFallback } from "../lib/landingScroll";
+
 
 const YEAR = new Date().getFullYear();
 
 // Your contact email comes from .env.local and Vercel (VITE_SUPPORT_EMAIL), as on the Help page.
 const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL ?? "").trim();
+// WhatsApp number with country code, digits only (VITE_SUPPORT_WHATSAPP).
+const SUPPORT_WHATSAPP = (import.meta.env.VITE_SUPPORT_WHATSAPP ?? "").replace(/\D/g, "");
+const HAS_CONTACT = Boolean(SUPPORT_EMAIL || SUPPORT_WHATSAPP);
 
 // The sentence that lights up word by word as it scrolls into view.
 const SENTENCE =
@@ -375,15 +380,117 @@ function PaperBallots() {
   );
 }
 
-export default function Landing() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [counts, setCounts] = useState([0, 0, 1, 1, 2, 3, 6, 7, 3]); // demo panelists per score 1..9
-  const [last, setLast] = useState<number | null>(null);
+/**
+ * Contact options in a small window. A plain mailto link does nothing on computers without
+ * an email app (common on Windows), so this offers Gmail on the web, the email app, copy and WhatsApp.
+ */
+function ContactDialog({ onClose }: { onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const first = useRef<HTMLAnchorElement | HTMLButtonElement | null>(null);
+  const subject = "About SensoryLab";
 
   useEffect(() => {
-    supabase.auth
-      .getSession()
-      .then(({ data }) => setLoggedIn(Boolean(data.session)));
+    first.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this email address:", SUPPORT_EMAIL);
+    }
+  }
+
+  return (
+    <div className="lp-modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="lp-modal-card" role="dialog" aria-modal="true" aria-labelledby="lp-contact-title">
+        <button type="button" className="lp-modal-x" onClick={onClose} aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <h2 id="lp-contact-title">Contact SensoryLab</h2>
+        <p className="lp-modal-lead">Questions, ideas or a problem? We usually reply within a day.</p>
+
+        {SUPPORT_EMAIL && (
+          <div className="lp-contact-block">
+            <span className="lp-contact-label">Email</span>
+            <div className="lp-contact-email">
+              <strong>{SUPPORT_EMAIL}</strong>
+              <button type="button" className="lp-copy" onClick={copy} aria-live="polite">
+                {copied ? "Copied!" : "Copy"}
+              </button>
+            </div>
+            <div className="lp-contact-actions">
+              <a
+                ref={(el) => { first.current = el; }}
+                className="lp-btn lp-btn-dark lp-btn-sm"
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SUPPORT_EMAIL)}&su=${encodeURIComponent(subject)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Write in Gmail
+              </a>
+              <a className="lp-btn lp-btn-line lp-btn-sm" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`}>
+                Open email app
+              </a>
+            </div>
+          </div>
+        )}
+
+        {SUPPORT_WHATSAPP && (
+          <a
+            ref={SUPPORT_EMAIL ? undefined : (el) => { first.current = el; }}
+            className="lp-btn lp-btn-wa lp-btn-sm"
+            href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent("Hello, I have a question about SensoryLab.")}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z" /></svg>
+            Chat on WhatsApp
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function Landing() {
+    useScrollFallback();
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [counts, setCounts] = useState([0, 0, 1, 1, 2, 3, 6, 7, 3]); // demo panelists per score 1..9
+  const [last, setLast] = useState<number | null>(null);
+  const [contactOpen, setContactOpen] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      const user = data.session?.user;
+      if (!alive || !user) return;
+      setLoggedIn(true);
+      // Ire greets signed-in researchers by their first name
+      const { data: row } = await supabase
+        .from("researchers")
+        .select("full_name")
+        .maybeSingle();
+      const full =
+        (row?.full_name as string | undefined) ||
+        (user.user_metadata?.full_name as string | undefined) ||
+        "";
+      if (alive) setFirstName(full.trim().split(/\s+/)[0] ?? "");
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const n = counts.reduce((a, b) => a + b, 0);
@@ -438,13 +545,11 @@ export default function Landing() {
               Sensory evaluation on phones
             </span>
             <h1 className="lp-rise lp-d1">
-              Run the taste panel. Get the stats{" "}
+              Run the sensory panel. 
+              Get the stats{" "}
               <span>before the cups are cleared.</span>
             </h1>
-            <p className="lp-lead lp-rise lp-d2">
-              One QR code. Panelists score on their own phones. Your results are
-              ready the moment they finish.
-            </p>
+            
             <div className="lp-actions lp-rise lp-d3">
               <Link
                 to={startLink}
@@ -469,7 +574,9 @@ export default function Landing() {
               <div className="lp-ire-in">
                 <div className="lp-bubble-wrap lp-fade-out">
                   <div className="lp-bubble" role="status">
-                    Hi, I’m Ire! Let me show you how it works.
+                    {loggedIn
+                      ? `Hi${firstName ? `, ${firstName}` : ""}! Good to see you again.`
+                      : "Hi, I’m Ire! Let me show you how it works."}
                   </div>
                 </div>
                 <Spark
@@ -493,7 +600,7 @@ export default function Landing() {
       <section id="for" className="lp-section lp-for">
         <div className="lp-head lp-rv">
           <span className="lp-kicker">Made for</span>
-          <h2>Everyone who runs a taste panel</h2>
+          <h2>Everyone who runs a sensory panel</h2>
           <p>
             SensoryLab is a web app for sensory evaluation. You build the test
             on a laptop; panelists answer on their phones.
@@ -798,7 +905,7 @@ export default function Landing() {
       <section className="lp-cta">
         <div className="lp-cta-inner">
           <div className="lp-cta-copy lp-rv">
-            <h2>Ready for your next taste panel?</h2>
+            <h2>Ready for your next sensory panel?</h2>
             <p>
               Free while we’re in early access. Set up your first study in about
               ten minutes.
@@ -826,16 +933,17 @@ export default function Landing() {
         <div>
           <a href="#how">How it works</a>
           <a href="#for">Who it’s for</a>
-          {SUPPORT_EMAIL && (
-            <a
-              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("About SensoryLab")}`}
-            >
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+          {HAS_CONTACT && (
+            <button type="button" className="lp-footer-link" onClick={() => setContactOpen(true)}>
               Contact
-            </a>
+            </button>
           )}
         </div>
         <span>© {YEAR} SensoryLab</span>
       </footer>
+      {contactOpen && <ContactDialog onClose={() => setContactOpen(false)} />}
     </div>
   );
 }

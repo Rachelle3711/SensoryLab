@@ -15,6 +15,8 @@ import Panelists from './pages/Panelists'
 import Templates from './pages/Templates'
 import Settings from './pages/Settings'
 import Help from './pages/Help'
+import Admin from './pages/Admin'
+import { Privacy, Terms } from './pages/Legal'
 
 // Loaded only when a researcher opens results, so panelists' phones never download the statistics code.
 const Results = lazy(() => import('./pages/Results'))
@@ -39,6 +41,9 @@ export default function App() {
       <Route path="/templates" element={<RequireAuth><Templates /></RequireAuth>} />
       <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
       <Route path="/help" element={<RequireAuth><Help /></RequireAuth>} />
+      <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
       <Route path="/join" element={<JoinCode />} />
       <Route path="/join/:code" element={<Panel />} />
       <Route path="*" element={<Navigate to="/" replace />} />

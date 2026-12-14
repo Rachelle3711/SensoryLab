@@ -67,6 +67,22 @@
   transition: transform 120ms ease-out, background-color 120ms ease-out;
 }
 .pn-option[aria-checked='true'] { border: 2px solid var(--teal); background: var(--bg); font-weight: 700; color: var(--teal-ink); }
+/* Scale number beside each answer: counted from the bottom, so 9-, 7- and 5-point scales all end at 1 (Dislike … = 1). */
+.pn-options > .pn-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pn-options > .pn-option::after {
+  flex: none; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 9px; display: grid; place-items: center;
+  background: var(--bg); color: var(--ink); font-family: var(--font-display); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.pn-options > .pn-option[aria-checked='true']::after { background: var(--teal); color: #fff; }
+.pn-options > .pn-option:nth-last-child(1)::after { content: '1'; }
+.pn-options > .pn-option:nth-last-child(2)::after { content: '2'; }
+.pn-options > .pn-option:nth-last-child(3)::after { content: '3'; }
+.pn-options > .pn-option:nth-last-child(4)::after { content: '4'; }
+.pn-options > .pn-option:nth-last-child(5)::after { content: '5'; }
+.pn-options > .pn-option:nth-last-child(6)::after { content: '6'; }
+.pn-options > .pn-option:nth-last-child(7)::after { content: '7'; }
+.pn-options > .pn-option:nth-last-child(8)::after { content: '8'; }
+.pn-options > .pn-option:nth-last-child(9)::after { content: '9'; }
 .pn-back { align-self: center; border: 0; background: none; color: var(--teal); font-weight: 600; font-size: 15px; padding: 8px; cursor: pointer; text-decoration: underline; }
 .pn-comment textarea { width: 100%; border-radius: 14px; border: 1px solid var(--line-strong); padding: 12px; font-size: 16px; line-height: 1.45; background: var(--surface); resize: none; }
 

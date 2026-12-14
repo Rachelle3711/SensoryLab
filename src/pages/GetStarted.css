@@ -13,10 +13,11 @@
 .gs-header { max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .gs-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--on-hibiscus); text-decoration: none; }
 .gs-brand:hover { color: var(--on-hibiscus); }
-.gs-back { display: inline-flex; align-items: center; gap: 6px; color: #E6D6D3; font-size: 15px; text-decoration: none; transition: color 160ms; }
-.gs-back:hover { color: var(--mint); }
-.gs-back svg { transition: translate 200ms cubic-bezier(.2,.8,.2,1); }
-.gs-back:hover svg { translate: -3px 0; }
+.gs-back { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px 0 6px; border-radius: 999px; background: rgba(244,241,236,.08); border: 1px solid rgba(244,241,236,.18); color: var(--on-hibiscus); font-size: 15px; font-weight: 700; text-decoration: none; transition: background-color 180ms ease-out, border-color 180ms, color 180ms; }
+.gs-back svg { flex: none; width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: var(--mint); color: var(--ink); transition: translate 200ms cubic-bezier(.2,.8,.2,1); }
+.gs-back:hover { background: var(--mint); border-color: var(--mint); color: var(--ink); }
+.gs-back:hover svg { translate: -3px 0; background: var(--ink); color: var(--mint); }
+.gs-back:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
 
 .gs-main { position: relative; flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 40px 32px 64px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 48px; }
 
@@ -62,13 +63,30 @@
 .gs-show:hover { color: var(--teal-ink); }
 .gs-show[aria-pressed='true'] { color: var(--teal-ink); }
 
+/* boxes with an icon inside */
+.gs-card .field label, .gs-roles legend { font-size: 13.5px; font-weight: 700; }
+.gs-input { position: relative; display: flex; }
+.gs-input > input { flex: 1; min-width: 0; padding-left: 44px; background: #FBFDFC; transition: border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out; }
+.gs-input > input:hover { border-color: #A9C9C3; }
+.gs-input > input:focus { background: var(--surface); }
+.gs-input > input::placeholder { color: #9AA8A6; }
+.gs-input-icon { position: absolute; left: 15px; top: 50%; translate: 0 -50%; display: grid; color: #8A9C99; pointer-events: none; transition: color 160ms ease-out; }
+.gs-input:focus-within .gs-input-icon { color: var(--teal); }
+.gs-input:has(input[aria-invalid='true']) .gs-input-icon { color: var(--alert); }
+
+/* "I am a…": three picture tiles in one row */
 .gs-roles { border: 0; margin: 0; padding: 0; }
-.gs-roles legend { font-size: 14px; font-weight: 600; margin-bottom: 8px; padding: 0; }
-.gs-roles [role='radiogroup'] { display: flex; flex-wrap: wrap; gap: 8px; }
-.gs-roles button { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 500; font-size: 14px; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms, scale 120ms ease-out; }
-.gs-roles button:hover { border-color: var(--teal); }
-.gs-roles button:active { scale: .96; }
-.gs-roles button[aria-checked='true'] { border: 2px solid var(--teal); background: var(--bg); color: var(--teal-ink); font-weight: 700; }
+.gs-roles legend { margin-bottom: 8px; padding: 0; }
+.gs-roles [role='radiogroup'] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gs-roles button { position: relative; cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms, box-shadow 160ms, scale 120ms ease-out; height: auto; min-height: 82px; padding: 12px 6px 10px; border-radius: 16px; border: 1.5px solid var(--line-strong); background: #FBFDFC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--ink); }
+.gs-roles button:active { scale: .97; }
+.gs-roles button:hover { border-color: var(--teal); background: var(--surface); }
+.gs-roles button[aria-checked='true'] { border: 1.5px solid var(--teal); background: #F2FAF8; color: var(--teal-ink); font-weight: 700; box-shadow: 0 0 0 3px rgba(127,214,201,.35); }
+.gs-role-icon { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--bg); color: var(--teal-ink); transition: background-color 180ms ease-out, color 180ms ease-out; }
+.gs-roles button[aria-checked='true'] .gs-role-icon { background: var(--teal); color: #FFFFFF; }
+.gs-role-tick { position: absolute; top: 7px; right: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); color: #FFFFFF; display: grid; place-items: center; scale: 0; transition: scale 220ms cubic-bezier(.3,1.4,.5,1); }
+.gs-roles button[aria-checked='true'] .gs-role-tick { scale: 1; }
+@media (prefers-reduced-motion: reduce) { .gs-role-tick { transition: none; } }
 .gs-appear { animation: gs-rise 360ms cubic-bezier(.2,.8,.2,1) both; }
 
 /* submit: same shimmer and arrow as the landing page */
@@ -81,7 +99,11 @@
 .gs-submit svg { transition: translate 200ms cubic-bezier(.2,.8,.2,1); }
 .gs-submit:hover svg { translate: 4px 0; }
 .gs-foot { text-align: center; font-size: 13px; color: var(--ink-muted); }
+.gs-legal { margin-top: -6px; font-size: 12.5px; line-height: 1.5; }
+.gs-legal a { color: var(--teal); font-weight: 700; text-decoration: underline; white-space: nowrap; }
 .gs-link { border: 0; background: none; padding: 0; color: var(--teal); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.gs-link:disabled { color: var(--ink-muted); text-decoration: none; cursor: default; }
+.gs-resend { margin: -4px 0 0; text-align: center; font-size: 13.5px; color: var(--ink-muted); }
 
 @keyframes gs-rise { from { opacity: 0; translate: 0 18px; } }
 @keyframes gs-card-in { from { opacity: 0; translate: 0 30px; filter: blur(8px); } }
@@ -133,3 +155,9 @@
 .gs-solo { flex: 0 1 440px; max-width: 440px; margin-bottom: 0; }
 .gs-done-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--teal-tint); color: var(--teal); }
 a.gs-submit, a.gs-submit:hover { color: var(--on-hibiscus); text-decoration: none; }
+
+/* Desktop: start the left-hand text near the top instead of centring it beside the tall card */
+@media (min-width: 1101px) {
+  .gs-main { align-items: flex-start; }
+  .gs-pitch { padding-top: 56px; }
+}

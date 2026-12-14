@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import ConfirmDialog from './ConfirmDialog'
 import Logo from './Logo'
 import { savedTheme, setDarkMode, type Theme } from '../lib/theme'
+import { googlePhoto, PROFILE_EVENT, type ProfileEventDetail } from '../lib/avatar'
 import './AppShell.css'
 
 type Item = { label: string; to?: string; icon: ReactNode; soon?: boolean; end?: boolean }
@@ -26,8 +27,8 @@ const ICONS = {
 const WORKSPACE: Item[] = [
   { label: 'My studies', to: '/studies', icon: ICONS.studies, end: true },
   { label: 'New study', to: '/studies/new', icon: ICONS.add, end: true },
-  { label: 'Panelists', to: '/panelists', icon: ICONS.panelists, end: true },
-  { label: 'Templates', to: '/templates', icon: ICONS.templates, end: true },
+ { label: 'Panelists', to: '/panelists', icon: ICONS.panelists, end: true },
+{ label: 'Templates', to: '/templates', icon: ICONS.templates, end: true },
 ]
 const ACCOUNT: Item[] = [
   { label: 'Settings', to: '/settings', icon: ICONS.settings, end: true },
@@ -59,31 +60,53 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const drawer = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [photo, setPhoto] = useState('')
+  const [photoBroken, setPhotoBroken] = useState(false)
   const [theme, setTheme] = useState<Theme>(savedTheme)
   const [askSignOut, setAskSignOut] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const back = parentOf(pathname)
 
-  function toggleTheme() {
-    setDarkMode(theme !== 'dark')
-  }
+ function toggleTheme() {
+  setDarkMode(theme !== 'dark')
+}
 
-  // Settings has the same switch: stay in step with it
-  useEffect(() => {
-    const onTheme = (e: Event) => setTheme((e as CustomEvent<Theme>).detail)
-    window.addEventListener('sl-theme', onTheme)
-    return () => window.removeEventListener('sl-theme', onTheme)
-  }, [])
+// Settings has the same switch: stay in step with it
+useEffect(() => {
+  const onTheme = (e: Event) => setTheme((e as CustomEvent<Theme>).detail)
+  window.addEventListener('sl-theme', onTheme)
+  return () => window.removeEventListener('sl-theme', onTheme)
+}, [])
 
   useEffect(() => {
     let alive = true
-    supabase.auth.getSession().then(({ data }) => {
-      if (alive) setEmail(data.session?.user.email ?? '')
+    Promise.all([
+      supabase.auth.getSession(),
+      // '*' so this still works before 06_profile_photo.sql adds the photo column
+      supabase.from('researchers').select('*').maybeSingle(),
+    ]).then(([s, r]) => {
+      if (!alive) return
+      const user = s.data.session?.user
+      const row = r.data as { full_name?: string; avatar_url?: string | null } | null
+      setEmail(user?.email ?? '')
+      setName(row?.full_name ?? '')
+      setPhoto(row?.avatar_url || googlePhoto(user))
     })
-    supabase.from('researchers').select('full_name').maybeSingle().then(({ data }) => {
-      if (alive) setName(data?.full_name ?? '')
-    })
-    return () => { alive = false }
+    // Settings changed the name or photo: show it straight away
+    const onProfile = (e: Event) => {
+      const d = (e as CustomEvent<ProfileEventDetail>).detail
+      if (d.full_name !== undefined) setName(d.full_name)
+      if (d.avatar_url !== undefined) {
+        setPhotoBroken(false)
+        if (d.avatar_url) setPhoto(d.avatar_url)
+        else supabase.auth.getSession().then(({ data }) => alive && setPhoto(googlePhoto(data.session?.user)))
+      }
+    }
+    window.addEventListener(PROFILE_EVENT, onProfile)
+    return () => {
+      alive = false
+      window.removeEventListener(PROFILE_EVENT, onProfile)
+    }
   }, [])
 
   // a new page always starts with the drawer shut
@@ -137,7 +160,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="shell-me">
-        <span className="shell-avatar" aria-hidden="true">{initials || '•'}</span>
+        <span className="shell-avatar" aria-hidden="true">
+          {photo && !photoBroken ? (
+            <img src={photo} alt="" referrerPolicy="no-referrer" onError={() => setPhotoBroken(true)} />
+          ) : (
+            initials || '•'
+          )}
+        </span>
         <span className="shell-me-text">
           <strong>{name || 'Researcher'}</strong>
           <span>{email}</span>

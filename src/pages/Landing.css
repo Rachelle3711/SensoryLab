@@ -44,7 +44,7 @@
 .lp-hero-copy { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding-bottom: 72px; }
 .lp-eyebrow { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(244,241,236,.08); border: 1px solid rgba(244,241,236,.14); font-size: 14px; font-weight: 700; color: #E6D6D3; }
 .lp-eyebrow > span { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
-.lp-hero h1 { font-size: clamp(38px, 4.8vw, 68px); line-height: 1.05; letter-spacing: -0.03em; }
+.lp-hero h1 { font-size: clamp(32px, 3.9vw, 50px); line-height: 1.08; letter-spacing: -0.03em; }
 .lp-hero h1 span { color: var(--mint); }
 .lp-lead { max-width: 520px; font-size: 20px; line-height: 1.6; color: #E6D6D3; text-wrap: pretty; }
 .lp-actions { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -187,6 +187,29 @@
 .lp-footer-brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 18px; }
 .lp-footer div { display: flex; flex-wrap: wrap; gap: 24px; }
 .lp-footer a { color: var(--ink-muted); }
+.lp-footer-link { border: 0; background: none; padding: 0; font: inherit; color: var(--ink-muted); text-decoration: underline; cursor: pointer; }
+.lp-footer-link:hover { color: var(--ink); }
+
+/* contact window */
+.lp-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(30, 10, 12, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: lp-fade 180ms ease-out both; }
+.lp-modal-card { position: relative; width: 100%; max-width: 440px; background: var(--surface); color: var(--ink); border-radius: 28px; padding: 30px 28px 26px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 50px 100px -40px rgba(0,0,0,.7); animation: lp-modal-in 260ms cubic-bezier(.2,.8,.2,1) both; }
+.lp-modal-card h2 { font-size: 26px; padding-right: 40px; }
+.lp-modal-lead { font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+.lp-modal-x { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.lp-modal-x:hover { background: var(--teal-tint); }
+.lp-contact-block { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: var(--bg); }
+.lp-contact-label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--teal-ink); }
+.lp-contact-email { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lp-contact-email strong { font-size: 15px; overflow-wrap: anywhere; }
+.lp-copy { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); font: 700 13px var(--font-body); color: var(--ink); cursor: pointer; }
+.lp-copy:hover { border-color: var(--teal); }
+.lp-contact-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-contact-actions .lp-btn, .lp-modal-card > .lp-btn { justify-content: center; flex: 1 1 auto; }
+.lp-btn-line { border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.lp-btn-wa { background: #1FA855; color: #fff; }
+.lp-btn-wa:hover { color: #fff; }
+@keyframes lp-fade { from { opacity: 0; } }
+@keyframes lp-modal-in { from { opacity: 0; translate: 0 16px; scale: .97; } }
 
 /* ── load animations ── */
 .lp-rise { animation: lp-rise 800ms cubic-bezier(.2,.8,.2,1) both; }
@@ -259,9 +282,45 @@
   .lp-flow { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.4fr); padding: 18px; }
   .lp-results { margin-left: 0; margin-top: -20px; }
   .lp-phone, .lp-results { rotate: 0deg; }
+  .lp-lead { font-size: 17px; }
+  .lp-hero .lp-btn-lg { height: 48px; padding: 0 18px; gap: 8px; font-size: 15px; }
+  .lp-actions { gap: 10px; }
+  .lp-free { font-size: 13.5px; }
+  .lp-free > span { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root:has(.lp) { scroll-behavior: auto; }
   .lp *, .lp *::before, .lp *::after { animation-duration: 0ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; }
   .lp-word { opacity: 1 !important; }
+}
+/* Desktop: start the left-hand text near the top instead of centring it beside the tall card */
+@media (min-width: 1101px) {
+  .gs-main { align-items: flex-start; }
+  .gs-pitch { padding-top: 40px; }
+}
+
+/* Browsers without scroll-driven animation (Safari before 26, Firefox): the same animations,
+   paused, and moved along with the scroll by useScrollFallback() in Landing.tsx */
+.lp-js .lp-rv, .lp-js .lp-rv2 { animation: lp-blur 1s linear both paused; }
+.lp-js .lp-from-r { animation: lp-from-r 1s linear both paused; }
+.lp-js .lp-pop-in { animation: lp-pop-in 1s linear both paused; }
+.lp-js .lp-bar { animation: lp-grow 1s linear both paused; }
+.lp-js .lp-word { animation: lp-word 1s linear both paused; }
+.lp-js .lp-parallax { animation: lp-parallax 1s linear both paused; }
+.lp-js .lp-fade-out { animation: lp-fade-out 1s linear both paused; }
+.lp-js .bl-a { animation: bl-a 1s linear both paused; }
+.lp-js .bl-b { animation: bl-b 1s linear both paused; }
+.lp-js .bl-c { animation: bl-c 1s linear both paused; }
+.lp-js .bl-d { animation: bl-d 1s linear both paused; }
+.lp-js .bl-e { animation: bl-e 1s linear both paused; }
+.lp-js .bl-tick { stroke-dasharray: 30; animation: bl-tick 1s linear both paused; }
+
+/* Clip without becoming a scroll box, so the scroll animations inside can see the page scroll */
+.lp-cta, .lp-live-bar { overflow: clip; }
+
+/* Laptops and desktops: the brown welcome area fills the screen below the menu bar */
+@media (min-width: 901px) {
+  .lp-hero { display: flex; flex-direction: column; min-height: calc(100vh - 71px); min-height: calc(100svh - 71px); }
+  .lp-hero-inner { flex: 1; width: 100%; box-sizing: border-box; align-items: stretch; }
+  .lp-hero-copy { align-self: center; }
 }

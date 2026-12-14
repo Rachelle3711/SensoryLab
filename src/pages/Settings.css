@@ -1,4 +1,3 @@
-/* Settings: a profile banner, then grouped rows that open in place */
 
 .se-page {
   max-width: 640px;
@@ -420,4 +419,103 @@
   .se-profile-edit {
     animation: none;
   }
+}
+/* ---------- profile photo ---------- */
+.se-avatar-wrap {
+  position: relative;
+  flex: none;
+  z-index: 1;
+}
+.se-avatar {
+  overflow: hidden;
+}
+.se-avatar img,
+.se-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.se-avatar-busy {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(58, 21, 23, 0.45);
+}
+.se-avatar-busy::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: se-spin 800ms linear infinite;
+}
+@keyframes se-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.se-avatar-btn {
+  position: absolute;
+  z-index: 2;
+  right: -4px;
+  bottom: -4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--hibiscus);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  transition: scale 120ms ease-out, background-color 150ms;
+}
+.se-avatar-btn:hover:not(:disabled) {
+  background: var(--mint, #7fd6c9);
+  color: #3a1517;
+}
+.se-avatar-btn:active:not(:disabled) {
+  scale: 0.92;
+}
+.se-avatar-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.se-avatar-btn:focus-visible {
+  outline: 3px solid var(--mint, #7fd6c9);
+  outline-offset: 2px;
+}
+.se-photo-error {
+  margin: 12px 0 0;
+}
+.se-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.se-photo-preview {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--mint, #7fd6c9);
+  color: #3a1517;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+.se-photo-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.se-photo-remove {
+  color: var(--alert-ink);
 }

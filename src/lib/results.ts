@@ -15,6 +15,8 @@ export type SessionRow = {
   serving_order: string[]
   consented_at: string
   completed_at: string | null
+  /** trained-panel ID the panelist typed (descriptive studies), if any */
+  panel_id?: string | null
 }
 type ResponseRow = {
   session_id: string
@@ -47,15 +49,7 @@ export async function fetchRaw(studyId: string): Promise<Raw> {
     everyRow<AttributeRow>((a, b) =>
       supabase.from('attributes').select('id, label, position, scale').eq('study_id', studyId).order('position').range(a, b),
     ),
-    everyRow<SessionRow>((a, b) =>
-      supabase
-        .from('panel_sessions')
-        .select('id, panelist_no, replicate, age_group, sex, serving_order, consented_at,  completed_at')
-        .eq('study_id', studyId)
-        .order('replicate')
-        .order('panelist_no')
-        .range(a, b),
-    ),
+    sessionsWithPanelIds(studyId),
     everyRow<ResponseRow>((a, b) =>
       supabase
         .from('responses')
@@ -66,6 +60,23 @@ export async function fetchRaw(studyId: string): Promise<Raw> {
     ),
   ])
   return { attributes, sessions, responses }
+}
+
+const SESSION_FIELDS = 'id, panelist_no, replicate, age_group, sex, serving_order, consented_at, completed_at'
+
+/** Sessions plus the trained-panel ID each one used (from the researcher's own panel list). */
+async function sessionsWithPanelIds(studyId: string): Promise<SessionRow[]> {
+  const load = (fields: string) =>
+    everyRow<SessionRow & { panelists?: { code: string | null } | null }>((a, b) =>
+      supabase.from('panel_sessions').select(fields).eq('study_id', studyId).order('replicate').order('panelist_no').range(a, b),
+    )
+  try {
+    const rows = await load(`${SESSION_FIELDS}, panelists(code)`)
+    return rows.map(({ panelists, ...s }) => ({ ...s, panel_id: panelists?.code ?? null }))
+  } catch {
+    // before 03_account.sql adds panel IDs: carry on without them
+    return load(SESSION_FIELDS)
+  }
 }
 
 export const isScored = (a: AttributeRow) => a.scale.type === 'hedonic' || a.scale.type === 'line'
@@ -157,12 +168,14 @@ export function csvCell(v: string | number | null | undefined) {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
-/** One row per panelist × sample. Opens in Excel (the BOM keeps symbols like “–” intact). */
-export function exportCsv(study: StudyRow, data: Dataset) {
-  const head = ['panelist', 'replicate', 'age_group', 'sex', 'sample_no', 'sample', 'code', 'serving_position', ...data.scored.map((a) => a.label), ...data.commentAttrs.map((a) => a.label)]
+/** One row per panelist × sample. Opens in Excel (the BOM keeps symbols like “–” intact).
+ *  withPanelIds adds the trained-panel ID column (descriptive studies). */
+export function exportCsv(study: StudyRow, data: Dataset, withPanelIds = false) {
+  const head = ['panelist', ...(withPanelIds ? ['panel_id'] : []), 'replicate', 'age_group', 'sex', 'sample_no', 'sample', 'code', 'serving_position', ...data.scored.map((a) => a.label), ...data.commentAttrs.map((a) => a.label)]
   const lines = data.rows.map((r) =>
     [
       r.session.panelist_no,
+      ...(withPanelIds ? [r.session.panel_id ?? null] : []),
       r.session.replicate,
       r.session.age_group,
       r.session.sex,
@@ -216,8 +229,8 @@ export function codes(values: (string | null)[]) {
 }
 
 /** SPSS .sav in long format: Analyze › Compare Means › One-Way ANOVA, Factor = sample. */
-export function exportSav(study: StudyRow, data: Dataset, samples: SampleRow[]) {
-  const fixed = ['panelist', 'replicate', 'age_group', 'sex', 'sample', 'code', 'serving_position']
+export function exportSav(study: StudyRow, data: Dataset, samples: SampleRow[], withPanelIds = false) {
+  const fixed = ['panelist', 'panel_id', 'replicate', 'age_group', 'sex', 'sample', 'code', 'serving_position']
   const scoreNames = spssNames(data.scored.map((a) => a.label), fixed)
   const commentNames = spssNames(data.commentAttrs.map((a) => `${a.label}_text`), [...fixed, ...scoreNames])
   const age = codes(data.rows.map((r) => r.session.age_group))
@@ -228,6 +241,7 @@ export function exportSav(study: StudyRow, data: Dataset, samples: SampleRow[]) 
 
   const sysvars: SavVariable[] = [
     { name: 'panelist', type: 0, label: 'Panelist number', printFormat: 'F4.0' },
+    ...(withPanelIds ? [{ name: 'panel_id', type: 6, label: 'Trained-panel ID' } as SavVariable] : []),
     { name: 'replicate', type: 0, label: 'Replicate', printFormat: 'F2.0' },
     { name: 'age_group', type: 0, label: 'Age group', printFormat: 'F2.0', values: age.labels },
     { name: 'sex', type: 0, label: 'Sex', printFormat: 'F2.0', values: sex.labels },
@@ -252,6 +266,7 @@ export function exportSav(study: StudyRow, data: Dataset, samples: SampleRow[]) 
   const records = data.rows.map((r) => {
     const rec: Record<string, string | number | null> = {
       panelist: r.session.panelist_no,
+      ...(withPanelIds ? { panel_id: r.session.panel_id ?? '' } : {}),
       replicate: r.session.replicate,
       age_group: age.code(r.session.age_group),
       sex: sex.code(r.session.sex),

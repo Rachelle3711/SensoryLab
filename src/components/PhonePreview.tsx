@@ -13,6 +13,7 @@ type Props = {
 export default function PhonePreview({ attribute, index, total, sampleCount, codes }: Props) {
   const code = codes[0] ?? '•••'
   const pct = total ? Math.round(((index + 1) / total) * 100) : 0
+  const points = attribute?.scale.type === 'hedonic' ? attribute.scale.points : 9
 
   return (
     <div className="pp-phone">
@@ -54,7 +55,7 @@ export default function PhonePreview({ attribute, index, total, sampleCount, cod
                 <p className="pp-question">{attribute.prompt || 'Your question appears here'}</p>
                 {attribute.scale.type === 'hedonic' && (
                   <div className="pp-options">
-                    {HEDONIC_LABELS[attribute.scale.points].slice(0, 4).map((l) => <span key={l} className="pp-option">{l}</span>)}
+                    {HEDONIC_LABELS[attribute.scale.points].slice(0, 4).map((l, i) => <span key={l} className="pp-option">{l}<b>{points - i}</b></span>)}
                     <span className="pp-more">+ {attribute.scale.points - 4} more</span>
                   </div>
                 )}

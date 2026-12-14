@@ -9,7 +9,8 @@
 .pp-code strong { font-family: var(--font-display); font-size: 32px; font-weight: 800; letter-spacing: 0.06em; }
 .pp-question { font-weight: 700; font-size: 15px; text-align: center; line-height: 1.35; }
 .pp-options { display: flex; flex-direction: column; gap: 6px; }
-.pp-option { height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; padding: 0 12px; font-size: 13px; }
+.pp-option { height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 12px; font-size: 13px; }
+.pp-option b { min-width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--bg); font-family: var(--font-display); font-size: 13px; font-weight: 800; }
 .pp-more { font-size: 12px; color: var(--ink-muted); text-align: center; }
 .pp-slider { display: flex; flex-direction: column; gap: 8px; padding: 14px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
 .pp-track { position: relative; height: 6px; border-radius: 999px; background: var(--line); margin: 8px 0; }

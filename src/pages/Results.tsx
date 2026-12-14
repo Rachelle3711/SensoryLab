@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import RadarChart, { type RadarSeries } from "../components/RadarChart";
 import { useStudy } from "../lib/useStudy";
-import { supabase } from '../lib/supabase';
+import { supabase } from "../lib/supabase";
 import {
   buildDataset,
   exportCsv,
@@ -109,6 +109,7 @@ export default function Results() {
   });
   const [method, setMethod] = useState<PostHoc>("duncan");
   const [twoWayOn, setTwoWayOn] = useState(false);
+  const [withPanelIds, setWithPanelIds] = useState(false);
   const [includePartial, setIncludePartial] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [detailId, setDetailId] = useState("");
@@ -116,15 +117,24 @@ export default function Results() {
   const [showAllComments, setShowAllComments] = useState(false);
 
   // the post-hoc test chosen in Settings
-useEffect(() => {
-  let alive = true
-  supabase.from('researchers').select('defaults').maybeSingle().then(({ data }) => {
-    if (alive && (data?.defaults as { posthoc?: string } | undefined)?.posthoc === 'tukey') setMethod('tukey')
-  })
-  return () => {
-    alive = false
-  }
-}, [])
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("researchers")
+      .select("defaults")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (
+          alive &&
+          (data?.defaults as { posthoc?: string } | undefined)?.posthoc ===
+            "tukey"
+        )
+          setMethod("tukey");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -378,6 +388,9 @@ useEffect(() => {
 
   // ── methods paragraph ──
   const people = data.sessionsUsed;
+  // trained panels: the panel IDs panelists typed when they joined
+  const hasPanelIds =
+    study.family === "descriptive" && people.some((p) => !!p.panel_id);
   const female = people.filter((p) => p.sex === "Female").length;
   const male = people.filter((p) => p.sex === "Male").length;
   const unsaid = people.filter((p) => p.sex === "Prefer not to say").length;
@@ -521,19 +534,38 @@ useEffect(() => {
             Removes the difference between generous and strict panelists from
             the error. Uses only panelists who scored every sample.
           </p>
+          {hasPanelIds && (
+            <>
+              <label className="rs-check">
+                <input
+                  type="checkbox"
+                  checked={withPanelIds}
+                  onChange={(e) => setWithPanelIds(e.target.checked)}
+                />
+                Show trained-panel IDs
+              </label>
+              <p className="rs-muted">
+                Adds each panelist’s panel ID (e.g. TP04) to the downloads and
+                comments, for checking panel performance. Names are never
+                included.
+              </p>
+            </>
+          )}
         </details>
         <div className="rs-exports">
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => exportCsv(study, data)}
+            onClick={() => exportCsv(study, data, withPanelIds && hasPanelIds)}
           >
             Download CSV
           </button>
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => exportSav(study, data, samples)}
+            onClick={() =>
+              exportSav(study, data, samples, withPanelIds && hasPanelIds)
+            }
           >
             Download SPSS (.sav)
           </button>
@@ -815,7 +847,11 @@ useEffect(() => {
             {shownComments.map((r) => (
               <li key={`${r.session.id}-${r.sample.id}`}>
                 <span className="rs-comment-meta">
-                  P{r.session.panelist_no} · {r.sample.code}
+                  P{r.session.panelist_no}
+                  {withPanelIds && r.session.panel_id
+                    ? ` (${r.session.panel_id})`
+                    : ""}{" "}
+                  · {r.sample.code}
                 </span>
                 {Object.values(r.comments).join(" — ")}
               </li>
