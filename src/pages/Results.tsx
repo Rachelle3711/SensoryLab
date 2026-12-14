@@ -4,11 +4,13 @@ import AppShell from "../components/AppShell";
 import RadarChart, { type RadarSeries } from "../components/RadarChart";
 import { useStudy } from "../lib/useStudy";
 import { supabase } from "../lib/supabase";
+import { HEDONIC_LABELS, sessionsNeeded } from "../lib/study";
 import {
   buildDataset,
   exportCsv,
   exportSav,
   fetchRaw,
+  personOf,
   sampleName,
   type AttributeRow,
   type Raw,
@@ -387,7 +389,19 @@ export default function Results() {
   }
 
   // ── methods paragraph ──
-  const people = data.sessionsUsed;
+  // one entry per person: a trained panelist's replicate sessions count once
+  const people = [
+    ...new Map(data.sessionsUsed.map((s) => [personOf(s), s])).values(),
+  ];
+  const sessionsPer = people.map(
+    (p) =>
+      data.sessionsUsed.filter((s) => personOf(s) === personOf(p)).length,
+  );
+  const maxReps = Math.max(1, ...sessionsPer);
+  const repText =
+    maxReps > 1
+      ? ` in ${sessionsPer.every((c) => c === maxReps) ? "" : "up to "}${maxReps} replicate sessions`
+      : "";
   // trained panels: the panel IDs panelists typed when they joined
   const hasPanelIds =
     study.family === "descriptive" && people.some((p) => !!p.panel_id);
@@ -401,12 +415,12 @@ export default function Results() {
   const firstScale = scored[0]?.scale;
   const scaleText =
     firstScale?.type === "hedonic"
-      ? `a ${firstScale.points}-point hedonic scale (1 = dislike extremely, ${firstScale.points} = like extremely)`
+      ? `a ${firstScale.points}-point hedonic scale (1 = ${HEDONIC_LABELS[firstScale.points][firstScale.points - 1].toLowerCase()}, ${firstScale.points} = ${HEDONIC_LABELS[firstScale.points][0].toLowerCase()})`
       : firstScale?.type === "line"
         ? `a ${firstScale.min}–${firstScale.max} line scale`
         : "the scales shown";
   const methods = [
-    `A panel of ${people.length} ${study.family === "descriptive" ? "trained" : "untrained"} panelist${people.length === 1 ? "" : "s"}${sexPart} evaluated ${samples.length} samples for ${joinList(scored.map((a) => inSentence(a.label)))} on ${scaleText}.`,
+    `A panel of ${people.length} ${study.family === "descriptive" ? "trained" : "untrained"} panelist${people.length === 1 ? "" : "s"}${sexPart} evaluated ${samples.length} samples${repText} for ${joinList(scored.map((a) => inSentence(a.label)))} on ${scaleText}.`,
     `Samples were coded with three-digit random numbers and presented ${study.serving_mode === "balanced" ? "in a balanced order (Williams Latin square design)" : "in the same order to all panelists"}${study.rinse_between ? ", and panelists rinsed their mouths with water between samples" : ""}.`,
     `Data were subjected to ${twoWayOn ? "two-way analysis of variance (ANOVA) with sample and panelist as factors" : "one-way analysis of variance (ANOVA)"}, and means were separated using ${method === "duncan" ? "Duncan’s Multiple Range Test" : "Tukey’s honestly significant difference (HSD) test"} at p < 0.05.`,
   ].join(" ");
@@ -578,6 +592,8 @@ export default function Results() {
           <span>
             panelists{includePartial ? " (incl. unfinished)" : " finished"} ·
             target {study.target_panel}
+            {maxReps > 1 &&
+              ` · ${data.sessionsUsed.length} of ${sessionsNeeded(study)} sessions`}
           </span>
         </li>
         <li>
@@ -811,7 +827,7 @@ export default function Results() {
           <h3>Panel</h3>
           <dl className="rs-panel">
             <div>
-              <dt>Finished</dt>
+              <dt>{maxReps > 1 ? "Sessions finished" : "Finished"}</dt>
               <dd>{finishedCount}</dd>
             </div>
             <div>
@@ -908,7 +924,7 @@ function TriangleResults({
   const pText = formatP(r.p);
   const who = `${r.correct} of ${r.n} panelist${r.n === 1 ? "" : "s"}`;
   const headline = sig
-    ? `${who} (${pct(r.pc)}) picked the odd sample, more than the ${r.need05} needed. The two samples are perceptibly different (${pText}).`
+    ? `${who} (${pct(r.pc)}) picked the odd sample; at least ${r.need05} were needed. The two samples are perceptibly different (${pText}).`
     : `${who} (${pct(r.pc)}) picked the odd sample. ${r.need05 === null ? "The panel is too small to show a difference" : `At least ${r.need05} were needed`}, so no difference was shown (${pText}).`;
 
   const methods = [

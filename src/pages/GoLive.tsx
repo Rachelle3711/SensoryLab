@@ -6,6 +6,7 @@ import AppShell from '../components/AppShell'
 import ConfirmDialog from '../components/ConfirmDialog'
 import PrintSheet from '../components/PrintSheet'
 import { printSheet, useStudy } from '../lib/useStudy'
+import { sessionsNeeded } from '../lib/study'
 import './GoLive.css'
 
 export default function GoLive() {
@@ -101,7 +102,9 @@ export default function GoLive() {
     { ok: study.consent_text.trim().length > 0, text: 'Consent and allergen notice written', need: 'No consent or allergen notice yet (recommended)', optional: true },
   ]
   const canGoLive = checks.every((c) => c.ok || c.optional)
-  const pct = Math.min(100, Math.round((finished / study.target_panel) * 100))
+  const target = sessionsNeeded(study)
+  const repeats = target > study.target_panel
+  const pct = Math.min(100, Math.round((finished / target) * 100))
 
   return (
     <AppShell>
@@ -176,8 +179,8 @@ export default function GoLive() {
           <aside className="gl-side">
             <section className="gl-card">
               <h2>Panel progress</h2>
-              <p className="gl-big"><strong>{finished}</strong> of {study.target_panel} finished</p>
-              <div className="gl-bar" role="progressbar" aria-valuenow={finished} aria-valuemin={0} aria-valuemax={study.target_panel} aria-label="Panelists finished">
+              <p className="gl-big"><strong>{finished}</strong> of {target} {repeats ? 'sessions ' : ''}finished</p>
+              <div className="gl-bar" role="progressbar" aria-valuenow={finished} aria-valuemin={0} aria-valuemax={target} aria-label="Panelists finished">
                 <span style={{ width: `${pct}%` }} />
               </div>
               <p className="gl-muted">{joined} joined so far{study.status === 'live' ? ' · updates every 10 seconds' : ''}</p>
@@ -242,7 +245,7 @@ export default function GoLive() {
         onConfirm={() => setStatus('closed')}
         onCancel={() => setAsk(null)}
       >
-        <p>{finished} of {study.target_panel} panelists have finished. After closing, the QR code stops working and no new answers are accepted. This can’t be undone.</p>
+        <p>{finished} of {target} {repeats ? 'sessions' : 'panelists'} have finished. After closing, the QR code stops working and no new answers are accepted. This can’t be undone.</p>
       </ConfirmDialog>
 
       <PrintSheet name="poster">

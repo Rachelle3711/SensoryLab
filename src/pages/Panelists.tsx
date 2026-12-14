@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { supabase } from '../lib/supabase'
+import { everyRow, supabase } from '../lib/supabase'
 import './Account.css'
 
 type StudyLite = { id: string; title: string; family: 'affective' | 'discriminative' | 'descriptive'; status: 'draft' | 'live' | 'closed'; created_at: string }
@@ -92,13 +92,19 @@ export default function Panelists() {
     let alive = true
     Promise.all([
       supabase.from('studies').select('id, title, family, status, created_at').order('created_at', { ascending: false }),
-      supabase.from('panel_sessions').select('id, study_id, panelist_id, age_group, sex, consented_at, completed_at'),
+      // page by page: Supabase returns at most 1000 rows per request
+      everyRow<SessionLite>((a, b) =>
+        supabase.from('panel_sessions').select('id, study_id, panelist_id, age_group, sex, consented_at, completed_at').order('id').range(a, b),
+      ).then(
+        (data) => ({ data, error: null }),
+        (error: unknown) => ({ data: [] as SessionLite[], error }),
+      ),
       supabase.from('panelists').select('id, code, name, note').eq('active', true).order('code'),
     ]).then(([st, se, me]) => {
       if (!alive) return
       if (st.error || se.error) return setError('We couldn’t load your panelists. Check your connection and refresh the page.')
       setStudies(st.data as StudyLite[])
-      setSessions(se.data as SessionLite[])
+      setSessions(se.data)
       // before 03_account.sql has been run the roster has no panel IDs yet
       setRosterReady(!me.error)
       setMembers(me.error ? [] : (me.data as Member[]))

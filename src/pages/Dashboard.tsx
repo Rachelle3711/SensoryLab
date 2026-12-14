@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { useStudy } from '../lib/useStudy'
 import { useLiveRaw } from '../lib/useLiveRaw'
 import { buildDataset } from '../lib/results'
+import { sessionsNeeded } from '../lib/study'
 import { describe } from '../lib/stats'
 import { cupCodes } from '../lib/serving'
 import { analyseTriangle, triangleRows } from '../lib/triangle'
@@ -133,7 +134,8 @@ export default function Dashboard() {
   const open = all.filter((s) => !s.completed_at)
   const tasting = open.filter((s) => now - s.last < GONE).sort((a, b) => a.panelist_no - b.panelist_no)
   const left = open.length - tasting.length
-  const target = study.target_panel
+  const target = sessionsNeeded(study)
+  const repeats = target > study.target_panel
   const pct = Math.min(100, Math.round((finished.length / target) * 100))
 
   // pace over the last 30 minutes
@@ -192,7 +194,7 @@ export default function Dashboard() {
         <>
           <div className="ds-top">
             <section className="ds-card ds-progress" aria-label="Progress">
-              <p className="ds-big"><strong>{finished.length}</strong><span> of {target} finished</span></p>
+              <p className="ds-big"><strong>{finished.length}</strong><span> of {target} {repeats ? 'sessions ' : ''}finished</span></p>
               <div className="ds-bar" role="progressbar" aria-valuenow={finished.length} aria-valuemin={0} aria-valuemax={target} aria-label="Panelists finished">
                 <span style={{ width: `${pct}%` }} />
               </div>
@@ -377,7 +379,7 @@ export default function Dashboard() {
         onCancel={() => setAskClose(false)}
       >
         <p>
-          {finished.length} of {target} panelists have finished{tasting.length ? `, and ${tasting.length} ${tasting.length === 1 ? 'is' : 'are'} still tasting (their remaining answers won’t be saved)` : ''}. After closing, the QR code stops working and no new answers are accepted. This can’t be undone.
+          {finished.length} of {target} {repeats ? 'sessions' : 'panelists'} have finished{tasting.length ? `, and ${tasting.length} ${tasting.length === 1 ? 'is' : 'are'} still tasting (their remaining answers won’t be saved)` : ''}. After closing, the QR code stops working and no new answers are accepted. This can’t be undone.
         </p>
       </ConfirmDialog>
     </AppShell>

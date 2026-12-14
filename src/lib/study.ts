@@ -92,3 +92,7 @@ export function blankAttribute(family: Family, method: string): DraftAttribute {
   if (family === 'descriptive') return line('', 'None', 'Very strong')
   return hedonic('', hedonicPoints(method))
 }
+
+/** How many sessions a study needs in all: trained panels repeat the test once per replicate. */
+export const sessionsNeeded = (s: { family: string; target_panel: number; replicates: number }) =>
+  s.target_panel * (s.family === 'descriptive' ? Math.max(1, s.replicates) : 1)

@@ -1,6 +1,6 @@
 // Loads a study's answers and shapes them for the Results page and the exports.
 import { SavWriter, type SavVariable } from 'savfilewriter'
-import { supabase } from './supabase'
+import { everyRow, supabase } from './supabase'
 import { HEDONIC_LABELS, type Scale } from './study'
 import type { SampleRow, StudyRow } from './useStudy'
 import type { Obs } from './stats'
@@ -29,20 +29,6 @@ type ResponseRow = {
 }
 
 export type Raw = { attributes: AttributeRow[]; sessions: SessionRow[]; responses: ResponseRow[] }
-
-type Page = PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>
-
-/** Supabase returns at most 1000 rows per request, so ask page by page. */
-async function everyRow<T>(page: (from: number, to: number) => Page): Promise<T[]> {
-  const size = 1000
-  const rows: T[] = []
-  for (let from = 0; ; from += size) {
-    const { data, error } = await page(from, from + size - 1)
-    if (error) throw new Error(error.message)
-    rows.push(...((data ?? []) as T[]))
-    if (!data || data.length < size) return rows
-  }
-}
 
 export async function fetchRaw(studyId: string): Promise<Raw> {
   const [attributes, sessions, responses] = await Promise.all([
@@ -78,6 +64,9 @@ async function sessionsWithPanelIds(studyId: string): Promise<SessionRow[]> {
     return load(SESSION_FIELDS)
   }
 }
+
+/** The person behind a session. A trained panelist who comes back for a replicate session keeps the same panel ID. */
+export const personOf = (s: SessionRow) => s.panel_id || s.id
 
 export const isScored = (a: AttributeRow) => a.scale.type === 'hedonic' || a.scale.type === 'line'
 
@@ -137,7 +126,7 @@ export function buildDataset(raw: Raw, samples: SampleRow[], completedOnly: bool
   for (const a of scored) {
     obs[a.id] = rows.flatMap((row) => {
       const v = row.scores[a.id]
-      return v === undefined || v === null ? [] : [{ sample: row.sample.id, panelist: row.session.id, value: v }]
+      return v === undefined || v === null ? [] : [{ sample: row.sample.id, panelist: personOf(row.session), value: v }]
     })
   }
   const usedIds = new Set(rows.map((r) => r.session.id))
@@ -164,7 +153,8 @@ export const fileSlug = (title: string) =>
 
 export function csvCell(v: string | number | null | undefined) {
   if (v === null || v === undefined) return ''
-  const s = String(v)
+  // text starting with = + - or @ would run as a formula in Excel: a leading ' keeps it as plain text
+  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v)
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

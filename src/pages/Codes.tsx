@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import PrintSheet from "../components/PrintSheet";
 import { printSheet, useStudy } from "../lib/useStudy";
+import { sessionsNeeded } from "../lib/study";
 import { supabase } from "../lib/supabase";
 import {
   triangleCups,
@@ -58,7 +59,7 @@ export default function Codes() {
   const isTriangle = study.family === "discriminative";
   const labelCopies = Math.max(
     1,
-    Math.min(500, Number(copies || study.target_panel) || 1),
+    Math.min(500, Number(copies || sessionsNeeded(study)) || 1),
   );
   const cycle = williamsCycle(n || 1);
   const panelRows = Array.from({ length: study.target_panel }, (_, p) => ({
@@ -216,7 +217,7 @@ export default function Codes() {
                     inputMode="numeric"
                     min={1}
                     max={500}
-                    placeholder={String(study.target_panel)}
+                    placeholder={String(Math.min(500, sessionsNeeded(study)))}
                     value={copies}
                     onChange={(e) => setCopies(e.target.value)}
                   />
@@ -234,6 +235,9 @@ export default function Codes() {
                 Prints {labelCopies * n} round labels ({labelCopies} per
                 sample), 30 mm across, on A4. Cut them out and stick one on each
                 cup.
+                {sessionsNeeded(study) > study.target_panel &&
+                  labelCopies === sessionsNeeded(study) &&
+                  ` That covers ${study.target_panel} panelists for ${study.replicates} sessions each.`}
               </p>
             </>
           )}
