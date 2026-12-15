@@ -203,3 +203,5 @@
 /* profile photo in the menu */
 .shell-avatar { overflow: hidden; }
 .shell-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the phone menu takes focus itself when it opens: no ring around the logo */
+.shell-drawer-panel:focus { outline: none; }

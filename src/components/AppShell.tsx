@@ -58,6 +58,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const drawer = useRef<HTMLDialogElement>(null)
+  const drawerPanel = useRef<HTMLElement>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [photo, setPhoto] = useState('')
@@ -108,6 +109,12 @@ useEffect(() => {
       window.removeEventListener(PROFILE_EVENT, onProfile)
     }
   }, [])
+
+  // open the phone menu with focus on the menu itself, so no ring appears around the first link
+  function openDrawer() {
+    drawer.current?.showModal()
+    drawerPanel.current?.focus()
+  }
 
   // a new page always starts with the drawer shut
   useEffect(() => { drawer.current?.close() }, [pathname])
@@ -188,7 +195,7 @@ useEffect(() => {
 
       {/* phones: a slim bar with a menu button */}
       <header className="shell-bar">
-        <button type="button" className="shell-icon-btn" onClick={() => drawer.current?.showModal()} aria-label="Open menu" aria-haspopup="dialog">
+        <button type="button" className="shell-icon-btn" onClick={openDrawer} aria-label="Open menu" aria-haspopup="dialog">
           <Icon size={22}>{ICONS.menu}</Icon>
         </button>
         <Link to="/studies" className="shell-brand"><Logo /><span>SensoryLab</span></Link>
@@ -206,7 +213,7 @@ useEffect(() => {
           if (e.target === e.currentTarget || (e.target as HTMLElement).closest('a')) drawer.current?.close()
         }}
       >
-        <nav className="shell-drawer-panel" aria-label="Main">
+        <nav ref={drawerPanel} className="shell-drawer-panel" aria-label="Main" tabIndex={-1}>
           <div className="shell-drawer-top">
             <Link to="/studies" className="shell-brand"><Logo /><span>SensoryLab</span></Link>
             <button type="button" className="shell-icon-btn" onClick={() => drawer.current?.close()} aria-label="Close menu">

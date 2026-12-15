@@ -324,3 +324,14 @@
   .lp-hero-inner { flex: 1; width: 100%; box-sizing: border-box; align-items: stretch; }
   .lp-hero-copy { align-self: center; }
 }
+
+/* Phones: one calm brown band from the top bar down, with a gentle curve at the bottom */
+@media (max-width: 900px) {
+  .lp-nav-bar { background: var(--ink); border-bottom-color: transparent; }
+  .lp-hero { border-radius: 0 0 28px 28px; }
+  .lp-hero-inner { padding-top: 40px; }
+  .lp-hero-copy { padding-bottom: 48px; }
+  .lp-for { padding-top: 56px; }
+  /* this heading is already on screen when the page opens: show it sharp, not blurred */
+  .lp-for > .lp-head.lp-rv, .lp-js .lp-for > .lp-head.lp-rv { animation: none; }
+}
